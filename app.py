@@ -54,16 +54,19 @@ st.html(
     }
     .stTabs [role="tablist"] {
         background-color: #eaf4f2 !important;
-        padding: 0.45rem 0.75rem !important;
-        border-radius: 14px !important;
+        width: fit-content !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+        padding: 0.3rem 0.45rem !important;
+        border-radius: 12px !important;
         border: 1px solid #cde3df !important;
-        gap: 0.75rem !important;
+        gap: 0.35rem !important;
         justify-content: center !important;
         flex-wrap: wrap !important;
     }
     .stTabs [role="tab"] {
-        border-radius: 9px !important;
-        padding: 0.5rem 1.15rem !important;
+        border-radius: 8px !important;
+        padding: 0.4rem 0.9rem !important;
         margin: 0 !important;
         font-weight: 500 !important;
         color: #1e3a36 !important;
