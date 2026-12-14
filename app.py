@@ -324,44 +324,46 @@ with tab1:
     st.subheader("Dataset preview")
     st.dataframe(raw_df.head(20), width="stretch", height=220)
 
-    col_left, col_right = st.columns([1.1, 1.0])
+    col_left, col_right = st.columns(2, gap="medium")
     with col_left:
-        st.subheader("Column types and missing values")
-        schema_df = pd.DataFrame(
-            {
-                "Column": raw_df.columns,
-                "Role": [
-                    "Target" if c == "Stress_Level" else "Predictor"
-                    for c in raw_df.columns
-                ],
-                "Data type": [str(t) for t in raw_df.dtypes],
-                "Unique values": [raw_df[c].nunique() for c in raw_df.columns],
-                "Missing": [int(raw_df[c].isna().sum()) for c in raw_df.columns],
-            }
-        )
-        st.dataframe(schema_df, width="stretch", hide_index=True, height=280)
+        with st.container(border=True, height="stretch"):
+            st.markdown("#### Column types and missing values")
+            schema_df = pd.DataFrame(
+                {
+                    "Column": raw_df.columns,
+                    "Role": [
+                        "Target" if c == "Stress_Level" else "Predictor"
+                        for c in raw_df.columns
+                    ],
+                    "Data type": [str(t) for t in raw_df.dtypes],
+                    "Unique values": [raw_df[c].nunique() for c in raw_df.columns],
+                    "Missing": [int(raw_df[c].isna().sum()) for c in raw_df.columns],
+                }
+            )
+            st.dataframe(schema_df, width="stretch", hide_index=True, height=300)
 
     with col_right:
-        st.subheader("Target class distribution (Stress_Level)")
-        counts = raw_df["Stress_Level"].value_counts().reindex(STRESS_ORDER)
-        fig, ax = plt.subplots(figsize=(6, 3.2))
-        sns.barplot(
-            x=counts.index,
-            y=counts.values,
-            hue=counts.index,
-            palette=STRESS_PALETTE,
-            legend=False,
-            ax=ax,
-        )
-        ax.set_title("Distribution of stress level classes")
-        ax.set_xlabel("Stress level")
-        ax.set_ylabel("Number of students")
-        ax.set_ylim(0, counts.max() * 1.16)
-        for i, v in enumerate(counts.values):
-            ax.text(i, v + counts.max() * 0.025, f"{v:,}", ha="center", fontweight="bold")
-        plt.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
+        with st.container(border=True, height="stretch"):
+            st.markdown("#### Target class distribution (Stress_Level)")
+            counts = raw_df["Stress_Level"].value_counts().reindex(STRESS_ORDER)
+            fig, ax = plt.subplots(figsize=(6.2, 3.1))
+            sns.barplot(
+                x=counts.index,
+                y=counts.values,
+                hue=counts.index,
+                palette=STRESS_PALETTE,
+                legend=False,
+                ax=ax,
+            )
+            ax.set_title("Distribution of stress level classes")
+            ax.set_xlabel("Stress level")
+            ax.set_ylabel("Number of students")
+            ax.set_ylim(0, counts.max() * 1.16)
+            for i, v in enumerate(counts.values):
+                ax.text(i, v + counts.max() * 0.025, f"{v:,}", ha="center", fontweight="bold")
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
 
     st.subheader("Summary statistics (numeric variables)")
     st.dataframe(raw_df.describe().T.round(2), width="stretch")
@@ -710,36 +712,38 @@ with tab4:
         model_bundle["cat_cols"],
     )
 
-    fi_col1, fi_col2 = st.columns([1.3, 1.0])
+    fi_col1, fi_col2 = st.columns([1.3, 1.0], gap="medium")
     with fi_col1:
-        imp_plot_df = imp_df.copy()
-        imp_plot_df["Label"] = imp_plot_df["Feature"].str.replace("_", " ")
-        fig, ax = plt.subplots(figsize=(8.2, 3.2))
-        sns.barplot(
-            data=imp_plot_df,
-            x="Importance (%)",
-            y="Label",
-            color="#2d6a4f",
-            ax=ax,
-        )
-        ax.set_title("Random Forest feature importance (training set)")
-        ax.set_xlabel("Relative importance (%)")
-        ax.set_ylabel("Predictor")
-        max_imp = imp_plot_df["Importance (%)"].max()
-        ax.set_xlim(0, max_imp * 1.18)
-        for i, v in enumerate(imp_plot_df["Importance (%)"]):
-            ax.text(v + max_imp * 0.015, i, f"{v:.1f}%", va="center", fontsize=9)
-        plt.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
+        with st.container(border=True, height="stretch"):
+            imp_plot_df = imp_df.copy()
+            imp_plot_df["Label"] = imp_plot_df["Feature"].str.replace("_", " ")
+            fig, ax = plt.subplots(figsize=(8.2, 3.2))
+            sns.barplot(
+                data=imp_plot_df,
+                x="Importance (%)",
+                y="Label",
+                color="#2d6a4f",
+                ax=ax,
+            )
+            ax.set_title("Random Forest feature importance (training set)")
+            ax.set_xlabel("Relative importance (%)")
+            ax.set_ylabel("Predictor")
+            max_imp = imp_plot_df["Importance (%)"].max()
+            ax.set_xlim(0, max_imp * 1.18)
+            for i, v in enumerate(imp_plot_df["Importance (%)"]):
+                ax.text(v + max_imp * 0.015, i, f"{v:.1f}%", va="center", fontsize=9)
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
 
     with fi_col2:
-        st.dataframe(
-            imp_df[["Feature", "Importance (%)"]],
-            width="stretch",
-            hide_index=True,
-            height=290,
-        )
+        with st.container(border=True, height="stretch"):
+            st.dataframe(
+                imp_df[["Feature", "Importance (%)"]],
+                width="stretch",
+                hide_index=True,
+                height=290,
+            )
 
     with st.container(border=True):
         st.markdown("##### :material/insights: Interpretation of feature ranking")
@@ -793,44 +797,46 @@ with tab5:
 
     st.space("small")
 
-    cm_col, rep_col = st.columns([1.1, 1.2])
+    cm_col, rep_col = st.columns(2, gap="medium")
     with cm_col:
-        st.subheader("Confusion matrix (test set)")
-        cm = confusion_matrix(
-            model_bundle["y_test"], model_bundle["y_pred"], labels=STRESS_ORDER
-        )
-        fig, ax = plt.subplots(figsize=(5.2, 3.4))
-        sns.heatmap(
-            cm,
-            annot=True,
-            fmt="d",
-            cmap="YlGn",
-            xticklabels=STRESS_ORDER,
-            yticklabels=STRESS_ORDER,
-            ax=ax,
-        )
-        ax.set_title("Confusion matrix on test set")
-        ax.set_xlabel("Predicted label")
-        ax.set_ylabel("True label")
-        plt.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
+        with st.container(border=True, height="stretch"):
+            st.markdown("#### Confusion matrix (test set)")
+            cm = confusion_matrix(
+                model_bundle["y_test"], model_bundle["y_pred"], labels=STRESS_ORDER
+            )
+            fig, ax = plt.subplots(figsize=(5.2, 3.4))
+            sns.heatmap(
+                cm,
+                annot=True,
+                fmt="d",
+                cmap="YlGn",
+                xticklabels=STRESS_ORDER,
+                yticklabels=STRESS_ORDER,
+                ax=ax,
+            )
+            ax.set_title("Confusion matrix on test set")
+            ax.set_xlabel("Predicted label")
+            ax.set_ylabel("True label")
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
 
     with rep_col:
-        st.subheader("Per-class classification report")
-        report_dict = classification_report(
-            model_bundle["y_test"],
-            model_bundle["y_pred"],
-            labels=STRESS_ORDER,
-            output_dict=True,
-        )
-        report_df = (
-            pd.DataFrame(report_dict)
-            .T.loc[STRESS_ORDER, ["precision", "recall", "f1-score", "support"]]
-            .round(3)
-        )
-        report_df["support"] = report_df["support"].astype(int)
-        st.dataframe(report_df, width="stretch")
+        with st.container(border=True, height="stretch"):
+            st.markdown("#### Per-class classification report")
+            report_dict = classification_report(
+                model_bundle["y_test"],
+                model_bundle["y_pred"],
+                labels=STRESS_ORDER,
+                output_dict=True,
+            )
+            report_df = (
+                pd.DataFrame(report_dict)
+                .T.loc[STRESS_ORDER, ["precision", "recall", "f1-score", "support"]]
+                .round(3)
+            )
+            report_df["support"] = report_df["support"].astype(int)
+            st.dataframe(report_df, width="stretch")
 
 # ===========================================================================
 # TAB 6 - MAKE A PREDICTION
