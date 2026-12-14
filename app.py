@@ -90,7 +90,6 @@ st.html(
     .stTabs [role="tab"][aria-selected="true"] span {
         color: #ffffff !important;
     }
-    .stTabs [role="tablist"] > div,
     .stTabs [data-baseweb="tab-highlight"],
     .stTabs [data-baseweb="tab-border"],
     [data-baseweb="tab-highlight"],
@@ -99,6 +98,7 @@ st.html(
         height: 0 !important;
         opacity: 0 !important;
         background: transparent !important;
+        border-color: transparent !important;
     }
     .stTabs [role="tab"]::after,
     .stTabs [role="tab"]::before {
