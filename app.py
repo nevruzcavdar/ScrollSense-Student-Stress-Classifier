@@ -236,8 +236,20 @@ with tab1:
     with st.container(horizontal=True):
         st.metric("Total rows", f"{raw_df.shape[0]:,}", border=True)
         st.metric("Total columns", f"{raw_df.shape[1]}", border=True)
-        st.metric("Predictive features", "12 (7 numeric, 5 categorical)", border=True)
-        st.metric("Target classes", "4 (Stress_Level)", border=True)
+        st.metric(
+            "Predictive features",
+            "12",
+            delta="7 numeric · 5 categorical",
+            delta_color="off",
+            border=True,
+        )
+        st.metric(
+            "Target classes",
+            "4",
+            delta="Low to Very High",
+            delta_color="off",
+            border=True,
+        )
 
     st.subheader("Dataset preview")
     st.dataframe(raw_df.head(20), width="stretch")
@@ -271,11 +283,12 @@ with tab1:
             legend=False,
             ax=ax,
         )
-        ax.set_title("Distribution of Stress_Level classes")
+        ax.set_title("Distribution of stress level classes")
         ax.set_xlabel("Stress level")
         ax.set_ylabel("Number of students")
+        ax.set_ylim(0, counts.max() * 1.16)
         for i, v in enumerate(counts.values):
-            ax.text(i, v + 25, str(v), ha="center", fontweight="bold")
+            ax.text(i, v + counts.max() * 0.025, f"{v:,}", ha="center", fontweight="bold")
         plt.tight_layout()
         st.pyplot(fig)
         plt.close(fig)
@@ -327,10 +340,19 @@ with tab2:
                 alpha=0.7,
                 ax=ax,
             )
-            ax.set_title(f"{y_var} vs. {x_var} by Stress_Level (1,200-row sample)")
+            ax.set_title(
+                f"{y_var.replace('_', ' ')} vs. {x_var.replace('_', ' ')} (1,200-row sample)",
+                pad=26,
+            )
             ax.set_xlabel(x_var.replace("_", " "))
             ax.set_ylabel(y_var.replace("_", " "))
-            ax.legend(title="Stress level", loc="best")
+            ax.legend(
+                title=None,
+                loc="lower center",
+                bbox_to_anchor=(0.5, 1.01),
+                ncol=4,
+                frameon=False,
+            )
             plt.tight_layout()
             st.pyplot(fig)
             plt.close(fig)
@@ -374,7 +396,7 @@ with tab2:
                 legend=False,
                 ax=ax,
             )
-            ax.set_title(f"{box_var.replace('_', ' ')} across Stress_Level classes")
+            ax.set_title(f"{box_var.replace('_', ' ')} across stress classes")
             ax.set_xlabel("Stress level")
             ax.set_ylabel(box_var.replace("_", " "))
             plt.tight_layout()
@@ -417,9 +439,20 @@ with tab2:
                 element="step",
                 ax=ax,
             )
-            ax.set_title(f"Distribution of {hist_var.replace('_', ' ')} by Stress_Level")
+            ax.set_title(
+                f"Distribution of {hist_var.replace('_', ' ')} by stress level",
+                pad=26,
+            )
             ax.set_xlabel(hist_var.replace("_", " "))
             ax.set_ylabel("Count")
+            sns.move_legend(
+                ax,
+                "lower center",
+                bbox_to_anchor=(0.5, 1.01),
+                ncol=4,
+                title=None,
+                frameon=False,
+            )
             plt.tight_layout()
             st.pyplot(fig)
             plt.close(fig)
@@ -460,7 +493,8 @@ with tab3:
     corr_col1, corr_col2 = st.columns([1.4, 1.0])
     with corr_col1:
         corr_matrix = raw_df[model_bundle["num_cols"]].corr()
-        fig, ax = plt.subplots(figsize=(7, 5))
+        clean_labels = [c.replace("_", " ") for c in corr_matrix.columns]
+        fig, ax = plt.subplots(figsize=(7.2, 5.2))
         sns.heatmap(
             corr_matrix,
             annot=True,
@@ -469,9 +503,14 @@ with tab3:
             center=0,
             vmin=-1,
             vmax=1,
+            xticklabels=clean_labels,
+            yticklabels=clean_labels,
+            annot_kws={"size": 9},
             ax=ax,
         )
         ax.set_title("Correlation heatmap of numeric predictors")
+        plt.xticks(rotation=35, ha="right", fontsize=9)
+        plt.yticks(rotation=0, fontsize=9)
         plt.tight_layout()
         st.pyplot(fig)
         plt.close(fig)
@@ -583,17 +622,23 @@ with tab4:
 
     fi_col1, fi_col2 = st.columns([1.3, 1.0])
     with fi_col1:
+        imp_plot_df = imp_df.copy()
+        imp_plot_df["Label"] = imp_plot_df["Feature"].str.replace("_", " ")
         fig, ax = plt.subplots(figsize=(7, 5))
         sns.barplot(
-            data=imp_df,
+            data=imp_plot_df,
             x="Importance (%)",
-            y="Feature",
+            y="Label",
             color="#2d6a4f",
             ax=ax,
         )
         ax.set_title("Random Forest feature importance (training set)")
         ax.set_xlabel("Relative importance (%)")
         ax.set_ylabel("Predictor")
+        max_imp = imp_plot_df["Importance (%)"].max()
+        ax.set_xlim(0, max_imp * 1.18)
+        for i, v in enumerate(imp_plot_df["Importance (%)"]):
+            ax.text(v + max_imp * 0.015, i, f"{v:.1f}%", va="center", fontsize=9)
         plt.tight_layout()
         st.pyplot(fig)
         plt.close(fig)
@@ -855,11 +900,11 @@ with tab6:
                     legend=False,
                     ax=ax,
                 )
-                ax.set_xlim(0, 105)
+                ax.set_xlim(0, 118)
                 ax.set_xlabel("Probability (%)")
                 ax.set_ylabel("")
                 for i, v in enumerate(prob_df["Probability (%)"]):
-                    ax.text(v + 1.5, i, f"{v:.1f}%", va="center", fontsize=9)
+                    ax.text(v + 1.8, i, f"{v:.1f}%", va="center", fontsize=9)
                 plt.tight_layout()
                 st.pyplot(fig)
                 plt.close(fig)
