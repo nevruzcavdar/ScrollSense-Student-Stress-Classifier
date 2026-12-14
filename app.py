@@ -51,6 +51,35 @@ st.html(
         padding-left: 2.5rem;
         padding-right: 2.5rem;
     }
+    .st-key-lang_btn {
+        display: flex;
+        justify-content: flex-end;
+    }
+    .st-key-lang_btn button {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        background-color: #eaf4f2 !important;
+        border: 1.5px solid #0d9488 !important;
+        color: #0d9488 !important;
+        font-weight: 700 !important;
+        font-size: 0.85rem !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 2px 6px rgba(13, 148, 136, 0.14);
+        transition: all 0.15s ease;
+    }
+    .st-key-lang_btn button:hover {
+        background-color: #0d9488 !important;
+        color: #ffffff !important;
+        transform: scale(1.05);
+    }
+    .st-key-lang_btn button:hover * {
+        color: #ffffff !important;
+    }
     [data-testid="stForm"] {
         height: 100%;
     }
@@ -268,19 +297,26 @@ raw_df = load_data()
 model_bundle = train_pipeline(test_size=0.2, n_estimators=150)
 
 # ---------------------------------------------------------------------------
-# Language selector (top-right) & Header & Sidebar
+# Language selector (top-right round toggle) & Header & Sidebar
 # ---------------------------------------------------------------------------
-_, lang_col = st.columns([8.2, 1.3])
+if "lang" not in st.session_state:
+    st.session_state["lang"] = "EN"
+
+
+def toggle_lang() -> None:
+    """Toggle UI language between English and Turkish."""
+    st.session_state["lang"] = "TR" if st.session_state["lang"] == "EN" else "EN"
+
+
+_, lang_col = st.columns([9.0, 1.0])
 with lang_col:
-    selected_lang = st.segmented_control(
-        "Language",
-        options=["EN", "TR"],
-        default="EN",
-        label_visibility="collapsed",
-        width="stretch",
-        key="lang_toggle",
+    st.button(
+        st.session_state["lang"],
+        on_click=toggle_lang,
+        key="lang_btn",
+        help="Switch language (EN / TR)",
     )
-lang = selected_lang if selected_lang in TRANSLATIONS else "EN"
+lang = st.session_state["lang"]
 t = TRANSLATIONS[lang]
 
 st.html(
