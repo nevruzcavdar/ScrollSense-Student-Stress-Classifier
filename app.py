@@ -328,12 +328,13 @@ with tab2:
     # Chart 1: Scatter plot
     with st.container(border=True):
         st.markdown("#### 1. Scatter plot: two numeric variables by stress level")
-        sc_col1, sc_col2 = st.columns(2)
+        sc_col1, sc_col2 = st.columns(2, gap="medium")
         with sc_col1:
             x_var = st.selectbox(
                 "X-axis variable",
                 num_cols,
                 index=num_cols.index("Avg_Daily_Usage_Hours"),
+                format_func=lambda c: c.replace("_", " "),
                 key="scatter_x",
             )
         with sc_col2:
@@ -341,12 +342,14 @@ with tab2:
                 "Y-axis variable",
                 num_cols,
                 index=num_cols.index("Sleep_Hours_Per_Night"),
+                format_func=lambda c: c.replace("_", " "),
                 key="scatter_y",
             )
 
-        c1, c2 = st.columns([1.4, 1.0])
+        st.space("small")
+        c1, c2 = st.columns([1.45, 1.0], gap="large")
         with c1:
-            fig, ax = plt.subplots(figsize=(7, 4.5))
+            fig, ax = plt.subplots(figsize=(7, 4.6))
             sns.scatterplot(
                 data=raw_df.sample(n=1200, random_state=42),
                 x=x_var,
@@ -354,12 +357,15 @@ with tab2:
                 hue="Stress_Level",
                 hue_order=STRESS_ORDER,
                 palette=STRESS_PALETTE,
-                alpha=0.7,
+                alpha=0.75,
+                s=36,
                 ax=ax,
             )
             ax.set_title(
                 f"{y_var.replace('_', ' ')} vs. {x_var.replace('_', ' ')} (1,200-row sample)",
-                pad=26,
+                pad=34,
+                fontsize=11.5,
+                fontweight="semibold",
             )
             ax.set_xlabel(x_var.replace("_", " "))
             ax.set_ylabel(y_var.replace("_", " "))
@@ -374,18 +380,19 @@ with tab2:
             st.pyplot(fig)
             plt.close(fig)
         with c2:
-            st.markdown("##### :material/insights: Interpretation")
-            st.write(
-                "**What this chart shows:** Each point represents a student, colored by "
-                "their stress level.\n\n"
-                "**Observation:** Students with higher daily social media usage and fewer "
-                "hours of sleep cluster strongly in the `High` and `Very High` stress "
-                "classes, while `Low` stress students concentrate in lower-usage, "
-                "higher-sleep regions.\n\n"
-                "**Meaning for classification:** Because the classes form visible diagonal "
-                "bands with some overlap in the middle, non-linear decision boundaries "
-                "(such as Random Forest) are well suited to separate them."
-            )
+            with st.container(border=True):
+                st.markdown("##### :material/insights: Interpretation")
+                st.write(
+                    "**What this chart shows:** Each point represents a student, colored by "
+                    "their stress level.\n\n"
+                    "**Observation:** Students with higher daily social media usage and fewer "
+                    "hours of sleep cluster strongly in the `High` and `Very High` stress "
+                    "classes, while `Low` stress students concentrate in lower-usage, "
+                    "higher-sleep regions.\n\n"
+                    "**Meaning for classification:** Because the classes form visible diagonal "
+                    "bands with some overlap in the middle, non-linear decision boundaries "
+                    "(such as Random Forest) are well suited to separate them."
+                )
 
     st.space("small")
 
@@ -396,10 +403,12 @@ with tab2:
             "Variable to compare across stress classes",
             num_cols,
             index=num_cols.index("Daily_Unlocks"),
+            format_func=lambda c: c.replace("_", " "),
             key="box_var",
         )
 
-        c3, c4 = st.columns([1.4, 1.0])
+        st.space("small")
+        c3, c4 = st.columns([1.45, 1.0], gap="large")
         with c3:
             fig, ax = plt.subplots(figsize=(7, 4.5))
             sns.boxplot(
@@ -413,23 +422,29 @@ with tab2:
                 legend=False,
                 ax=ax,
             )
-            ax.set_title(f"{box_var.replace('_', ' ')} across stress classes")
+            ax.set_title(
+                f"{box_var.replace('_', ' ')} across stress classes",
+                pad=14,
+                fontsize=11.5,
+                fontweight="semibold",
+            )
             ax.set_xlabel("Stress level")
             ax.set_ylabel(box_var.replace("_", " "))
             plt.tight_layout()
             st.pyplot(fig)
             plt.close(fig)
         with c4:
-            st.markdown("##### :material/insights: Interpretation")
-            st.write(
-                "**What this chart shows:** The median, interquartile range (IQR), and "
-                "outliers of the selected variable for each stress group.\n\n"
-                "**Observation:** For `Daily_Unlocks`, the median rises steadily from "
-                "`Low` (~115 unlocks/day) to `Very High` (~210 unlocks/day) with clear "
-                "separation between the `Low` and `Very High` interquartile ranges.\n\n"
-                "**Meaning for classification:** Strong monotonic shifts across classes "
-                "make this variable a high-signal predictor for classifying stress."
-            )
+            with st.container(border=True):
+                st.markdown("##### :material/insights: Interpretation")
+                st.write(
+                    "**What this chart shows:** The median, interquartile range (IQR), and "
+                    "outliers of the selected variable for each stress group.\n\n"
+                    "**Observation:** For `Daily_Unlocks`, the median rises steadily from "
+                    "`Low` (~115 unlocks/day) to `Very High` (~210 unlocks/day) with clear "
+                    "separation between the `Low` and `Very High` interquartile ranges.\n\n"
+                    "**Meaning for classification:** Strong monotonic shifts across classes "
+                    "make this variable a high-signal predictor for classifying stress."
+                )
 
     st.space("small")
 
@@ -440,12 +455,14 @@ with tab2:
             "Variable for histogram",
             num_cols,
             index=num_cols.index("Mental_Health_Score"),
+            format_func=lambda c: c.replace("_", " "),
             key="hist_var",
         )
 
-        c5, c6 = st.columns([1.4, 1.0])
+        st.space("small")
+        c5, c6 = st.columns([1.45, 1.0], gap="large")
         with c5:
-            fig, ax = plt.subplots(figsize=(7, 4.5))
+            fig, ax = plt.subplots(figsize=(7, 4.6))
             sns.histplot(
                 data=raw_df,
                 x=hist_var,
@@ -458,7 +475,9 @@ with tab2:
             )
             ax.set_title(
                 f"Distribution of {hist_var.replace('_', ' ')} by stress level",
-                pad=26,
+                pad=34,
+                fontsize=11.5,
+                fontweight="semibold",
             )
             ax.set_xlabel(hist_var.replace("_", " "))
             ax.set_ylabel("Count")
@@ -474,16 +493,17 @@ with tab2:
             st.pyplot(fig)
             plt.close(fig)
         with c6:
-            st.markdown("##### :material/insights: Interpretation")
-            st.write(
-                "**What this chart shows:** The frequency distribution and smoothed density "
-                "of the selected numeric feature split by stress class.\n\n"
-                "**Observation:** `Mental_Health_Score` is roughly bell-shaped overall "
-                "around 6.2, but its distribution shifts sharply leftward for `Very High` "
-                "stress students and rightward for `Low` stress students.\n\n"
-                "**Meaning for classification:** Distinct class peaks confirm that "
-                "mental health and usage intensity carry complementary predictive signal."
-            )
+            with st.container(border=True):
+                st.markdown("##### :material/insights: Interpretation")
+                st.write(
+                    "**What this chart shows:** The frequency distribution and smoothed density "
+                    "of the selected numeric feature split by stress class.\n\n"
+                    "**Observation:** `Mental_Health_Score` is roughly bell-shaped overall "
+                    "around 6.2, but its distribution shifts sharply leftward for `Very High` "
+                    "stress students and rightward for `Low` stress students.\n\n"
+                    "**Meaning for classification:** Distinct class peaks confirm that "
+                    "mental health and usage intensity carry complementary predictive signal."
+                )
 
 # ===========================================================================
 # TAB 3 - DATA PRE-PROCESSING
