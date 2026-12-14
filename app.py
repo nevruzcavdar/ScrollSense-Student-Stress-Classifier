@@ -28,11 +28,27 @@ DATASET_URL = (
 )
 STRESS_ORDER = ["Low", "Medium", "High", "Very High"]
 STRESS_PALETTE = {
-    "Low": "#2a9d8f",
+    "Low": "#2d6a4f",
     "Medium": "#e9c46a",
-    "High": "#f4a261",
-    "Very High": "#e76f51",
+    "High": "#e76f51",
+    "Very High": "#b51736",
 }
+
+sns.set_theme(
+    style="whitegrid",
+    rc={
+        "figure.facecolor": "#faf8f5",
+        "axes.facecolor": "#faf8f5",
+        "axes.edgecolor": "#dfd8ca",
+        "grid.color": "#ebe5d8",
+        "text.color": "#1b2622",
+        "axes.labelcolor": "#1b2622",
+        "xtick.color": "#1b2622",
+        "ytick.color": "#1b2622",
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+    },
+)
 
 
 # ---------------------------------------------------------------------------
@@ -161,9 +177,15 @@ st.caption(
     "An interactive data science workflow exploring how daily social media habits, "
     "sleep, and lifestyle factors relate to student stress levels."
 )
+st.markdown(
+    ":green-badge[:material/verified_user: Leakage-free pipeline] "
+    ":blue-badge[:material/forest: Random Forest] "
+    ":orange-badge[:material/database: 5,000 students]"
+)
 
 with st.sidebar:
-    st.header("Model summary", divider="gray")
+    st.header("Model summary")
+    st.badge("Leakage-free", icon=":material/verified_user:", color="green")
     st.write("**Algorithm:** Random Forest Classifier")
     st.write("**Split:** 80% train / 20% test (`random_state=42`)")
     st.metric("Test accuracy", f"{model_bundle['accuracy']:.1%}", border=True)
@@ -274,138 +296,144 @@ with tab2:
     num_cols = model_bundle["num_cols"]
 
     # Chart 1: Scatter plot
-    st.markdown("#### 1. Scatter plot: two numeric variables by stress level")
-    sc_col1, sc_col2 = st.columns(2)
-    with sc_col1:
-        x_var = st.selectbox(
-            "X-axis variable",
-            num_cols,
-            index=num_cols.index("Avg_Daily_Usage_Hours"),
-            key="scatter_x",
-        )
-    with sc_col2:
-        y_var = st.selectbox(
-            "Y-axis variable",
-            num_cols,
-            index=num_cols.index("Sleep_Hours_Per_Night"),
-            key="scatter_y",
-        )
+    with st.container(border=True):
+        st.markdown("#### 1. Scatter plot: two numeric variables by stress level")
+        sc_col1, sc_col2 = st.columns(2)
+        with sc_col1:
+            x_var = st.selectbox(
+                "X-axis variable",
+                num_cols,
+                index=num_cols.index("Avg_Daily_Usage_Hours"),
+                key="scatter_x",
+            )
+        with sc_col2:
+            y_var = st.selectbox(
+                "Y-axis variable",
+                num_cols,
+                index=num_cols.index("Sleep_Hours_Per_Night"),
+                key="scatter_y",
+            )
 
-    c1, c2 = st.columns([1.4, 1.0])
-    with c1:
-        fig, ax = plt.subplots(figsize=(7, 4.5))
-        sns.scatterplot(
-            data=raw_df.sample(n=1200, random_state=42),
-            x=x_var,
-            y=y_var,
-            hue="Stress_Level",
-            hue_order=STRESS_ORDER,
-            palette=STRESS_PALETTE,
-            alpha=0.7,
-            ax=ax,
-        )
-        ax.set_title(f"{y_var} vs. {x_var} by Stress_Level (1,200-row sample)")
-        ax.set_xlabel(x_var.replace("_", " "))
-        ax.set_ylabel(y_var.replace("_", " "))
-        ax.legend(title="Stress level", loc="best")
-        plt.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
-    with c2:
-        st.info(
-            "**What this chart shows:** Each point represents a student, colored by "
-            "their stress level.\n\n"
-            "**Observation:** Students with higher daily social media usage and fewer "
-            "hours of sleep cluster strongly in the `High` and `Very High` stress "
-            "classes, while `Low` stress students concentrate in lower-usage, "
-            "higher-sleep regions.\n\n"
-            "**Meaning for classification:** Because the classes form visible diagonal "
-            "bands with some overlap in the middle, non-linear decision boundaries "
-            "(such as Random Forest) are well suited to separate them."
-        )
+        c1, c2 = st.columns([1.4, 1.0])
+        with c1:
+            fig, ax = plt.subplots(figsize=(7, 4.5))
+            sns.scatterplot(
+                data=raw_df.sample(n=1200, random_state=42),
+                x=x_var,
+                y=y_var,
+                hue="Stress_Level",
+                hue_order=STRESS_ORDER,
+                palette=STRESS_PALETTE,
+                alpha=0.7,
+                ax=ax,
+            )
+            ax.set_title(f"{y_var} vs. {x_var} by Stress_Level (1,200-row sample)")
+            ax.set_xlabel(x_var.replace("_", " "))
+            ax.set_ylabel(y_var.replace("_", " "))
+            ax.legend(title="Stress level", loc="best")
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+        with c2:
+            st.markdown("##### :material/insights: Interpretation")
+            st.write(
+                "**What this chart shows:** Each point represents a student, colored by "
+                "their stress level.\n\n"
+                "**Observation:** Students with higher daily social media usage and fewer "
+                "hours of sleep cluster strongly in the `High` and `Very High` stress "
+                "classes, while `Low` stress students concentrate in lower-usage, "
+                "higher-sleep regions.\n\n"
+                "**Meaning for classification:** Because the classes form visible diagonal "
+                "bands with some overlap in the middle, non-linear decision boundaries "
+                "(such as Random Forest) are well suited to separate them."
+            )
 
-    st.divider()
+    st.space("small")
 
     # Chart 2: Box plot
-    st.markdown("#### 2. Box plot: comparing a numeric variable across stress classes")
-    box_var = st.selectbox(
-        "Variable to compare across stress classes",
-        num_cols,
-        index=num_cols.index("Daily_Unlocks"),
-        key="box_var",
-    )
-
-    c3, c4 = st.columns([1.4, 1.0])
-    with c3:
-        fig, ax = plt.subplots(figsize=(7, 4.5))
-        sns.boxplot(
-            data=raw_df,
-            x="Stress_Level",
-            y=box_var,
-            order=STRESS_ORDER,
-            hue="Stress_Level",
-            hue_order=STRESS_ORDER,
-            palette=STRESS_PALETTE,
-            legend=False,
-            ax=ax,
-        )
-        ax.set_title(f"{box_var.replace('_', ' ')} across Stress_Level classes")
-        ax.set_xlabel("Stress level")
-        ax.set_ylabel(box_var.replace("_", " "))
-        plt.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
-    with c4:
-        st.info(
-            "**What this chart shows:** The median, interquartile range (IQR), and "
-            "outliers of the selected variable for each stress group.\n\n"
-            "**Observation:** For `Daily_Unlocks`, the median rises steadily from "
-            "`Low` (~115 unlocks/day) to `Very High` (~210 unlocks/day) with clear "
-            "separation between the `Low` and `Very High` interquartile ranges.\n\n"
-            "**Meaning for classification:** Strong monotonic shifts across classes "
-            "make this variable a high-signal predictor for classifying stress."
+    with st.container(border=True):
+        st.markdown("#### 2. Box plot: comparing a numeric variable across stress classes")
+        box_var = st.selectbox(
+            "Variable to compare across stress classes",
+            num_cols,
+            index=num_cols.index("Daily_Unlocks"),
+            key="box_var",
         )
 
-    st.divider()
+        c3, c4 = st.columns([1.4, 1.0])
+        with c3:
+            fig, ax = plt.subplots(figsize=(7, 4.5))
+            sns.boxplot(
+                data=raw_df,
+                x="Stress_Level",
+                y=box_var,
+                order=STRESS_ORDER,
+                hue="Stress_Level",
+                hue_order=STRESS_ORDER,
+                palette=STRESS_PALETTE,
+                legend=False,
+                ax=ax,
+            )
+            ax.set_title(f"{box_var.replace('_', ' ')} across Stress_Level classes")
+            ax.set_xlabel("Stress level")
+            ax.set_ylabel(box_var.replace("_", " "))
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+        with c4:
+            st.markdown("##### :material/insights: Interpretation")
+            st.write(
+                "**What this chart shows:** The median, interquartile range (IQR), and "
+                "outliers of the selected variable for each stress group.\n\n"
+                "**Observation:** For `Daily_Unlocks`, the median rises steadily from "
+                "`Low` (~115 unlocks/day) to `Very High` (~210 unlocks/day) with clear "
+                "separation between the `Low` and `Very High` interquartile ranges.\n\n"
+                "**Meaning for classification:** Strong monotonic shifts across classes "
+                "make this variable a high-signal predictor for classifying stress."
+            )
+
+    st.space("small")
 
     # Chart 3: Histogram
-    st.markdown("#### 3. Histogram: distribution of a numeric variable")
-    hist_var = st.selectbox(
-        "Variable for histogram",
-        num_cols,
-        index=num_cols.index("Mental_Health_Score"),
-        key="hist_var",
-    )
+    with st.container(border=True):
+        st.markdown("#### 3. Histogram: distribution of a numeric variable")
+        hist_var = st.selectbox(
+            "Variable for histogram",
+            num_cols,
+            index=num_cols.index("Mental_Health_Score"),
+            key="hist_var",
+        )
 
-    c5, c6 = st.columns([1.4, 1.0])
-    with c5:
-        fig, ax = plt.subplots(figsize=(7, 4.5))
-        sns.histplot(
-            data=raw_df,
-            x=hist_var,
-            hue="Stress_Level",
-            hue_order=STRESS_ORDER,
-            palette=STRESS_PALETTE,
-            kde=True,
-            element="step",
-            ax=ax,
-        )
-        ax.set_title(f"Distribution of {hist_var.replace('_', ' ')} by Stress_Level")
-        ax.set_xlabel(hist_var.replace("_", " "))
-        ax.set_ylabel("Count")
-        plt.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
-    with c6:
-        st.info(
-            "**What this chart shows:** The frequency distribution and smoothed density "
-            "of the selected numeric feature split by stress class.\n\n"
-            "**Observation:** `Mental_Health_Score` is roughly bell-shaped overall "
-            "around 6.2, but its distribution shifts sharply leftward for `Very High` "
-            "stress students and rightward for `Low` stress students.\n\n"
-            "**Meaning for classification:** Distinct class peaks confirm that "
-            "mental health and usage intensity carry complementary predictive signal."
-        )
+        c5, c6 = st.columns([1.4, 1.0])
+        with c5:
+            fig, ax = plt.subplots(figsize=(7, 4.5))
+            sns.histplot(
+                data=raw_df,
+                x=hist_var,
+                hue="Stress_Level",
+                hue_order=STRESS_ORDER,
+                palette=STRESS_PALETTE,
+                kde=True,
+                element="step",
+                ax=ax,
+            )
+            ax.set_title(f"Distribution of {hist_var.replace('_', ' ')} by Stress_Level")
+            ax.set_xlabel(hist_var.replace("_", " "))
+            ax.set_ylabel("Count")
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+        with c6:
+            st.markdown("##### :material/insights: Interpretation")
+            st.write(
+                "**What this chart shows:** The frequency distribution and smoothed density "
+                "of the selected numeric feature split by stress class.\n\n"
+                "**Observation:** `Mental_Health_Score` is roughly bell-shaped overall "
+                "around 6.2, but its distribution shifts sharply leftward for `Very High` "
+                "stress students and rightward for `Low` stress students.\n\n"
+                "**Meaning for classification:** Distinct class peaks confirm that "
+                "mental health and usage intensity carry complementary predictive signal."
+            )
 
 # ===========================================================================
 # TAB 3 - DATA PRE-PROCESSING
@@ -462,7 +490,7 @@ with tab3:
             "individual importance in Tab 4."
         )
 
-    st.divider()
+    st.space("small")
 
     # 3. Domain-validity / anomaly handling
     st.markdown("#### 3. Anomaly handling: negative `Physical_Activity_Hours`")
@@ -495,7 +523,7 @@ with tab3:
     )
     st.dataframe(before_after_df, width="stretch", hide_index=True)
 
-    st.divider()
+    st.space("small")
 
     # 4. Categorical encoding
     st.markdown("#### 4. Encoding of categorical variables (`OneHotEncoder`)")
@@ -516,23 +544,24 @@ with tab3:
         border=True,
     )
 
-    st.divider()
+    st.space("small")
 
     # 5. Scale check
     st.markdown("#### 5. Scale check and normalization decision")
     scale_df = raw_df[model_bundle["num_cols"]].describe().T[["min", "mean", "max"]].round(2)
     st.dataframe(scale_df, width="stretch")
-    st.info(
-        "**Scale check decision:** The numeric features operate on very different "
-        "scales — for example, `Daily_Unlocks` ranges from `62` to `273`, whereas "
-        "`Physical_Activity_Hours` ranges from `0.0` to `4.1` and `Avg_Daily_Usage_Hours` "
-        "from `1.0` to `8.8`.\n\n"
-        "If we used a distance-based algorithm like **k-Nearest Neighbors (kNN)**, "
-        "normalization (`StandardScaler`) would be mandatory so `Daily_Unlocks` does not "
-        "dominate Euclidean distances. However, because we use **Random Forest** in Tab 5 "
-        "— a tree-based model that splits each feature independently by threshold — "
-        "normalization is **not needed** and would not change tree splits."
-    )
+    with st.container(border=True):
+        st.markdown("##### :material/balance: Scale check decision")
+        st.write(
+            "The numeric features operate on very different scales — for example, "
+            "`Daily_Unlocks` ranges from `62` to `273`, whereas `Physical_Activity_Hours` "
+            "ranges from `0.0` to `4.1` and `Avg_Daily_Usage_Hours` from `1.0` to `8.8`.\n\n"
+            "If we used a distance-based algorithm like **k-Nearest Neighbors (kNN)**, "
+            "normalization (`StandardScaler`) would be mandatory so `Daily_Unlocks` does not "
+            "dominate Euclidean distances. However, because we use **Random Forest** in Tab 5 "
+            "— a tree-based model that splits each feature independently by threshold — "
+            "normalization is **not needed** and would not change tree splits."
+        )
 
 # ===========================================================================
 # TAB 4 - FEATURE IMPORTANCE & SELECTION
@@ -559,7 +588,7 @@ with tab4:
             data=imp_df,
             x="Importance (%)",
             y="Feature",
-            color="#2a9d8f",
+            color="#2d6a4f",
             ax=ax,
         )
         ax.set_title("Random Forest feature importance (training set)")
@@ -625,7 +654,7 @@ with tab5:
                 "(20% stratified split)."
             )
 
-    st.divider()
+    st.space("small")
 
     cm_col, rep_col = st.columns([1.1, 1.2])
     with cm_col:
@@ -638,7 +667,7 @@ with tab5:
             cm,
             annot=True,
             fmt="d",
-            cmap="Blues",
+            cmap="YlGn",
             xticklabels=STRESS_ORDER,
             yticklabels=STRESS_ORDER,
             ax=ax,
@@ -803,9 +832,39 @@ with tab6:
         prob_df["Probability (%)"] = (prob_df["Probability"] * 100).round(1)
 
         with pred_side_col:
-            st.success(f"**Predicted stress level:** `{prediction}`")
-            st.dataframe(
-                prob_df[["Stress_Level", "Probability (%)"]],
-                width="stretch",
-                hide_index=True,
-            )
+            badge_colors = {
+                "Low": "green",
+                "Medium": "orange",
+                "High": "red",
+                "Very High": "red",
+            }
+            with st.container(border=True):
+                st.markdown("#### Prediction result")
+                st.badge(
+                    f"Stress level: {prediction}",
+                    icon=":material/psychology:",
+                    color=badge_colors.get(prediction, "blue"),
+                )
+                fig, ax = plt.subplots(figsize=(4.5, 2.4))
+                sns.barplot(
+                    data=prob_df,
+                    x="Probability (%)",
+                    y="Stress_Level",
+                    hue="Stress_Level",
+                    palette=STRESS_PALETTE,
+                    legend=False,
+                    ax=ax,
+                )
+                ax.set_xlim(0, 105)
+                ax.set_xlabel("Probability (%)")
+                ax.set_ylabel("")
+                for i, v in enumerate(prob_df["Probability (%)"]):
+                    ax.text(v + 1.5, i, f"{v:.1f}%", va="center", fontsize=9)
+                plt.tight_layout()
+                st.pyplot(fig)
+                plt.close(fig)
+                st.dataframe(
+                    prob_df[["Stress_Level", "Probability (%)"]],
+                    width="stretch",
+                    hide_index=True,
+                )
