@@ -32,11 +32,13 @@ st.html(
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     }
     .stMainBlockContainer {
-        max-width: 1200px;
+        max-width: 1460px;
         margin-left: auto;
         margin-right: auto;
         padding-top: 4rem;
         padding-bottom: 1.5rem;
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
     }
     [role="tablist"] {
         background-color: #f1ede4;
