@@ -21,6 +21,16 @@ st.set_page_config(
     layout="wide",
 )
 
+st.html(
+    """
+    <style>
+    .stMainBlockContainer {
+        padding-top: 1.75rem;
+    }
+    </style>
+    """
+)
+
 DATA_PATH = Path(__file__).parent / "data" / "social_media_wellbeing.csv"
 DATASET_URL = (
     "https://github.com/Hardik-Rawat/"
