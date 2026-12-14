@@ -24,6 +24,7 @@ st.set_page_config(
 st.html(
     """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&display=swap');
     :root {
         --st-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", sans-serif;
         --st-heading-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
@@ -261,7 +262,14 @@ model_bundle = train_pipeline(test_size=0.2, n_estimators=150)
 # ---------------------------------------------------------------------------
 # Header & Sidebar (global model metrics always accessible)
 # ---------------------------------------------------------------------------
-st.title("ScrollSense: Student Stress Classifier", text_alignment="center")
+st.html(
+    """
+    <h1 style="text-align: center; font-family: 'Playfair Display', Georgia, serif !important; font-size: 2.65rem; line-height: 1.15; margin: 0 0 0.25rem 0; color: #132a27;">
+        <span style="font-style: italic; font-weight: 500; color: #0d9488;">ScrollSense:</span>
+        <span style="font-style: normal; font-weight: 800;"> Student Stress Classifier</span>
+    </h1>
+    """
+)
 st.caption(
     "An interactive data science workflow exploring how daily social media habits, "
     "sleep and lifestyle factors relate to student stress levels.",
