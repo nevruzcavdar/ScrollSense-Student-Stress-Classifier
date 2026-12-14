@@ -52,10 +52,10 @@ st.html(
         height: 100%;
     }
     .stTabs [role="tablist"] {
-        background-color: #f1ede4 !important;
+        background-color: #eaf4f2 !important;
         padding: 0.45rem 0.75rem !important;
         border-radius: 14px !important;
-        border: 1px solid #dfd8ca !important;
+        border: 1px solid #cde3df !important;
         gap: 0.75rem !important;
         justify-content: center !important;
         flex-wrap: wrap !important;
@@ -65,13 +65,13 @@ st.html(
         padding: 0.5rem 1.15rem !important;
         margin: 0 !important;
         font-weight: 500 !important;
-        color: #2f3e38 !important;
+        color: #1e3a36 !important;
         border: none !important;
         transition: background-color 0.15s ease, color 0.15s ease;
     }
     .stTabs [role="tab"]:hover {
-        background-color: #e2ebe5 !important;
-        color: #1b4332 !important;
+        background-color: #d5ede9 !important;
+        color: #0f766e !important;
     }
     .stTabs [role="tab"]:focus,
     .stTabs [role="tab"]:focus-visible,
@@ -81,10 +81,10 @@ st.html(
         box-shadow: none !important;
     }
     .stTabs [role="tab"][aria-selected="true"] {
-        background-color: #2d6a4f !important;
+        background-color: #0d9488 !important;
         color: #ffffff !important;
         font-weight: 600 !important;
-        box-shadow: 0 2px 6px rgba(45, 106, 79, 0.22) !important;
+        box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25) !important;
     }
     .stTabs [role="tab"][aria-selected="true"] p,
     .stTabs [role="tab"][aria-selected="true"] span {
@@ -117,7 +117,7 @@ DATASET_URL = (
 )
 STRESS_ORDER = ["Low", "Medium", "High", "Very High"]
 STRESS_PALETTE = {
-    "Low": "#2d6a4f",
+    "Low": "#0d9488",
     "Medium": "#e9c46a",
     "High": "#e76f51",
     "Very High": "#b51736",
@@ -126,14 +126,14 @@ STRESS_PALETTE = {
 sns.set_theme(
     style="whitegrid",
     rc={
-        "figure.facecolor": "#faf8f5",
-        "axes.facecolor": "#faf8f5",
-        "axes.edgecolor": "#dfd8ca",
-        "grid.color": "#ebe5d8",
-        "text.color": "#1b2622",
-        "axes.labelcolor": "#1b2622",
-        "xtick.color": "#1b2622",
-        "ytick.color": "#1b2622",
+        "figure.facecolor": "#f7fbfa",
+        "axes.facecolor": "#f7fbfa",
+        "axes.edgecolor": "#cde3df",
+        "grid.color": "#dfece9",
+        "text.color": "#132a27",
+        "axes.labelcolor": "#132a27",
+        "xtick.color": "#132a27",
+        "ytick.color": "#132a27",
         "axes.spines.top": False,
         "axes.spines.right": False,
     },
@@ -764,7 +764,7 @@ with tab4:
                 data=imp_plot_df,
                 x="Importance (%)",
                 y="Label",
-                color="#2d6a4f",
+                color="#0d9488",
                 ax=ax,
             )
             ax.set_title("Random Forest feature importance (training set)")
@@ -853,7 +853,7 @@ with tab5:
                 cm,
                 annot=True,
                 fmt="d",
-                cmap="YlGn",
+                cmap="BuGn",
                 xticklabels=STRESS_ORDER,
                 yticklabels=STRESS_ORDER,
                 ax=ax,
@@ -1028,12 +1028,12 @@ with tab6:
         prob_df["Probability (%)"] = (prob_df["Probability"] * 100).round(1)
 
         result_colors = {
-            "Low": "#2d6a4f",
+            "Low": "#0d9488",
             "Medium": "#d97706",
             "High": "#e76f51",
             "Very High": "#b51736",
         }
-        res_color = result_colors.get(prediction, "#2d6a4f")
+        res_color = result_colors.get(prediction, "#0d9488")
         top_prob = float(
             prob_df.loc[prob_df["Stress_Level"] == prediction, "Probability (%)"].iloc[0]
         )
