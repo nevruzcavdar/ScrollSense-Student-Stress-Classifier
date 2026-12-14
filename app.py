@@ -31,6 +31,14 @@ st.html(
     html, body, .stApp, h1, h2, h3, h4, h5, h6 {
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     }
+    h1 {
+        font-size: 2.35rem !important;
+        letter-spacing: 0.01em;
+    }
+    [data-testid="stCaptionContainer"] p {
+        font-size: 1.05rem !important;
+        letter-spacing: 0.01em;
+    }
     .stMainBlockContainer {
         max-width: 1460px;
         margin-left: auto;
@@ -238,8 +246,8 @@ st.caption(
     text_alignment="center",
 )
 st.markdown(
-    ":green-badge[:material/verified_user: Leakage-free pipeline] "
-    ":blue-badge[:material/forest: Random Forest] "
+    ":green-badge[:material/verified_user: Leakage-free pipeline] &nbsp;&nbsp; "
+    ":blue-badge[:material/forest: Random Forest] &nbsp;&nbsp; "
     ":orange-badge[:material/database: 5,000 students]",
     text_alignment="center",
 )
