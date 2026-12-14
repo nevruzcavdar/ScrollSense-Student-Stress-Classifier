@@ -32,6 +32,9 @@ st.html(
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     }
     .stMainBlockContainer {
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
         padding-top: 4rem;
         padding-bottom: 1.5rem;
     }
@@ -41,6 +44,8 @@ st.html(
         border-radius: 12px;
         border: 1px solid #dfd8ca;
         gap: 0.35rem;
+        justify-content: center;
+        flex-wrap: wrap;
     }
     button[role="tab"] {
         border-radius: 8px !important;
@@ -222,15 +227,17 @@ model_bundle = train_pipeline(test_size=0.2, n_estimators=150)
 # ---------------------------------------------------------------------------
 # Header & Sidebar (global model metrics always accessible)
 # ---------------------------------------------------------------------------
-st.title("ScrollSense: Student Stress Classifier")
+st.title("ScrollSense: Student Stress Classifier", text_alignment="center")
 st.caption(
     "An interactive data science workflow exploring how daily social media habits, "
-    "sleep, and lifestyle factors relate to student stress levels."
+    "sleep, and lifestyle factors relate to student stress levels.",
+    text_alignment="center",
 )
 st.markdown(
     ":green-badge[:material/verified_user: Leakage-free pipeline] "
     ":blue-badge[:material/forest: Random Forest] "
-    ":orange-badge[:material/database: 5,000 students]"
+    ":orange-badge[:material/database: 5,000 students]",
+    text_alignment="center",
 )
 
 with st.sidebar:
