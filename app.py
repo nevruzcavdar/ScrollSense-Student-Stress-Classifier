@@ -32,38 +32,39 @@ st.html(
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     }
     .stMainBlockContainer {
-        padding-top: 3.5rem;
-        padding-bottom: 2rem;
+        padding-top: 4rem;
+        padding-bottom: 1.5rem;
     }
-    div[data-baseweb="tab-list"] {
+    [role="tablist"] {
         background-color: #f1ede4;
         padding: 0.35rem;
         border-radius: 12px;
         border: 1px solid #dfd8ca;
         gap: 0.35rem;
     }
-    button[data-baseweb="tab"] {
+    button[role="tab"] {
         border-radius: 8px !important;
-        padding: 0.45rem 0.95rem !important;
+        padding: 0.4rem 0.9rem !important;
         font-weight: 500 !important;
         color: #2f3e38 !important;
+        border: none !important;
         transition: background-color 0.15s ease, color 0.15s ease;
     }
-    button[data-baseweb="tab"]:hover {
+    button[role="tab"]:hover {
         background-color: #e2ebe5 !important;
         color: #1b4332 !important;
     }
-    button[data-baseweb="tab"][aria-selected="true"] {
+    button[role="tab"][aria-selected="true"] {
         background-color: #2d6a4f !important;
         color: #ffffff !important;
         font-weight: 600 !important;
         box-shadow: 0 2px 6px rgba(45, 106, 79, 0.22);
     }
-    button[data-baseweb="tab"][aria-selected="true"] * {
+    button[role="tab"][aria-selected="true"] * {
         color: #ffffff !important;
     }
-    div[data-baseweb="tab-highlight"],
-    div[data-baseweb="tab-border"] {
+    [data-baseweb="tab-highlight"],
+    [data-baseweb="tab-border"] {
         display: none !important;
     }
     </style>
@@ -442,7 +443,7 @@ with tab2:
         st.space("small")
         c3, c4 = st.columns([1.45, 1.0], gap="large")
         with c3:
-            fig, ax = plt.subplots(figsize=(7, 3.6))
+            fig, ax = plt.subplots(figsize=(8.2, 3.2))
             sns.boxplot(
                 data=raw_df,
                 x="Stress_Level",
@@ -693,7 +694,7 @@ with tab4:
     with fi_col1:
         imp_plot_df = imp_df.copy()
         imp_plot_df["Label"] = imp_plot_df["Feature"].str.replace("_", " ")
-        fig, ax = plt.subplots(figsize=(7, 3.6))
+        fig, ax = plt.subplots(figsize=(8.2, 3.2))
         sns.barplot(
             data=imp_plot_df,
             x="Importance (%)",
@@ -717,7 +718,7 @@ with tab4:
             imp_df[["Feature", "Importance (%)"]],
             width="stretch",
             hide_index=True,
-            height=330,
+            height=290,
         )
 
     with st.container(border=True):
