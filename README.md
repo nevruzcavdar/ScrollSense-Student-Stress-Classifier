@@ -2,7 +2,7 @@
 
 - **Student Name:** Nevruz Çavdar
 - **Student Number:** 0515230020
-- **Deployed App URL:** [https://your-app-name.streamlit.app](https://share.streamlit.io)
+- **Deployed App URL:** [https://scrollsense-studentstressclassifier.streamlit.app](https://scrollsense-studentstressclassifier.streamlit.app/)
 
 ## Project Overview
 
