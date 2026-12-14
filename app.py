@@ -52,6 +52,9 @@ st.html(
     [data-testid="stForm"] {
         height: 100%;
     }
+    .stTabs {
+        margin-top: -0.65rem;
+    }
     .stTabs [role="tablist"] {
         background-color: #eaf4f2 !important;
         width: fit-content !important;
@@ -271,7 +274,7 @@ st.html(
         <span style="font-family: 'Playfair Display', Georgia, serif !important; font-style: italic; font-weight: 600; color: #0d9488;">ScrollSense:</span>
         <span style="font-family: 'Jost', sans-serif !important; font-style: normal; font-weight: 700;"> Student Stress Classifier</span>
     </h1>
-    <p style="text-align: center; font-family: 'Jost', sans-serif !important; font-style: normal; font-size: 1.05rem; color: #465d59; margin: 0 0 0.75rem 0;">
+    <p style="text-align: center; font-family: 'Jost', sans-serif !important; font-style: normal; font-size: 1.05rem; color: #465d59; margin: 0;">
         An interactive data science workflow exploring how daily social media habits, sleep and lifestyle factors relate to student stress levels.
     </p>
     """
