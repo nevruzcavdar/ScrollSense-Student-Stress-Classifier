@@ -283,23 +283,43 @@ with tab1:
             f"stress level."
         )
 
-    with st.container(horizontal=True):
-        st.metric("Total rows", f"{raw_df.shape[0]:,}", border=True)
-        st.metric("Total columns", f"{raw_df.shape[1]}", border=True)
-        st.metric(
-            "Predictive features",
-            "12",
-            delta="7 numeric · 5 categorical",
-            delta_color="off",
-            border=True,
-        )
-        st.metric(
-            "Target classes",
-            "4",
-            delta="Low to Very High",
-            delta_color="off",
-            border=True,
-        )
+    k1, k2, k3, k4 = st.columns(4, gap="medium")
+    k1.metric(
+        "Total rows",
+        f"{raw_df.shape[0]:,}",
+        delta="Student records",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
+    k2.metric(
+        "Total columns",
+        f"{raw_df.shape[1]}",
+        delta="12 predictors · 1 target",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
+    k3.metric(
+        "Predictive features",
+        "12",
+        delta="7 numeric · 5 categorical",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
+    k4.metric(
+        "Target classes",
+        "4",
+        delta="Low to Very High",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
 
     st.subheader("Dataset preview")
     st.dataframe(raw_df.head(20), width="stretch", height=220)
