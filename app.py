@@ -301,7 +301,7 @@ with tab1:
         )
 
     st.subheader("Dataset preview")
-    st.dataframe(raw_df.head(20), width="stretch")
+    st.dataframe(raw_df.head(20), width="stretch", height=220)
 
     col_left, col_right = st.columns([1.1, 1.0])
     with col_left:
@@ -318,12 +318,12 @@ with tab1:
                 "Missing": [int(raw_df[c].isna().sum()) for c in raw_df.columns],
             }
         )
-        st.dataframe(schema_df, width="stretch", hide_index=True)
+        st.dataframe(schema_df, width="stretch", hide_index=True, height=280)
 
     with col_right:
         st.subheader("Target class distribution (Stress_Level)")
         counts = raw_df["Stress_Level"].value_counts().reindex(STRESS_ORDER)
-        fig, ax = plt.subplots(figsize=(6, 4))
+        fig, ax = plt.subplots(figsize=(6, 3.2))
         sns.barplot(
             x=counts.index,
             y=counts.values,
@@ -381,7 +381,7 @@ with tab2:
         st.space("small")
         c1, c2 = st.columns([1.45, 1.0], gap="large")
         with c1:
-            fig, ax = plt.subplots(figsize=(7, 4.6))
+            fig, ax = plt.subplots(figsize=(7, 3.7))
             sns.scatterplot(
                 data=raw_df.sample(n=1200, random_state=42),
                 x=x_var,
@@ -442,7 +442,7 @@ with tab2:
         st.space("small")
         c3, c4 = st.columns([1.45, 1.0], gap="large")
         with c3:
-            fig, ax = plt.subplots(figsize=(7, 4.5))
+            fig, ax = plt.subplots(figsize=(7, 3.6))
             sns.boxplot(
                 data=raw_df,
                 x="Stress_Level",
@@ -494,7 +494,7 @@ with tab2:
         st.space("small")
         c5, c6 = st.columns([1.45, 1.0], gap="large")
         with c5:
-            fig, ax = plt.subplots(figsize=(7, 4.6))
+            fig, ax = plt.subplots(figsize=(7, 3.7))
             sns.histplot(
                 data=raw_df,
                 x=hist_var,
@@ -563,7 +563,7 @@ with tab3:
     with corr_col1:
         corr_matrix = raw_df[model_bundle["num_cols"]].corr()
         clean_labels = [c.replace("_", " ") for c in corr_matrix.columns]
-        fig, ax = plt.subplots(figsize=(7.2, 5.2))
+        fig, ax = plt.subplots(figsize=(6.8, 4.2))
         sns.heatmap(
             corr_matrix,
             annot=True,
@@ -693,7 +693,7 @@ with tab4:
     with fi_col1:
         imp_plot_df = imp_df.copy()
         imp_plot_df["Label"] = imp_plot_df["Feature"].str.replace("_", " ")
-        fig, ax = plt.subplots(figsize=(7, 5))
+        fig, ax = plt.subplots(figsize=(7, 3.6))
         sns.barplot(
             data=imp_plot_df,
             x="Importance (%)",
@@ -717,21 +717,23 @@ with tab4:
             imp_df[["Feature", "Importance (%)"]],
             width="stretch",
             hide_index=True,
+            height=330,
         )
 
-    st.subheader("Interpretation of feature ranking")
-    top_3 = ", ".join(f"`{f}`" for f in imp_df["Feature"].head(3))
-    bottom_2 = ", ".join(f"`{f}`" for f in imp_df["Feature"].tail(2))
-    st.write(
-        f"- **Most important predictors:** {top_3} contribute the largest share of "
-        "predictive power. This aligns directly with our Tab 2 visualizations, where "
-        "heavy daily screen time, frequent phone unlocks, low sleep, and lower "
-        "mental health scores clearly separated `High` and `Very High` stress "
-        "students from `Low` stress students.\n"
-        f"- **Least important predictors:** {bottom_2} contribute very little, "
-        "indicating that stress is driven far more by *how much* and *how compulsively* "
-        "students use social media and rest than by demographic labels."
-    )
+    with st.container(border=True):
+        st.markdown("##### :material/insights: Interpretation of feature ranking")
+        top_3 = ", ".join(f"`{f}`" for f in imp_df["Feature"].head(3))
+        bottom_2 = ", ".join(f"`{f}`" for f in imp_df["Feature"].tail(2))
+        st.write(
+            f"- **Most important predictors:** {top_3} contribute the largest share of "
+            "predictive power. This aligns directly with our Tab 2 visualizations, where "
+            "heavy daily screen time, frequent phone unlocks, low sleep, and lower "
+            "mental health scores clearly separated `High` and `Very High` stress "
+            "students from `Low` stress students.\n"
+            f"- **Least important predictors:** {bottom_2} contribute very little, "
+            "indicating that stress is driven far more by *how much* and *how compulsively* "
+            "students use social media and rest than by demographic labels."
+        )
 
 # ===========================================================================
 # TAB 5 - CLASSIFICATION MODEL
@@ -776,7 +778,7 @@ with tab5:
         cm = confusion_matrix(
             model_bundle["y_test"], model_bundle["y_pred"], labels=STRESS_ORDER
         )
-        fig, ax = plt.subplots(figsize=(5.5, 4.5))
+        fig, ax = plt.subplots(figsize=(5.2, 3.4))
         sns.heatmap(
             cm,
             annot=True,
