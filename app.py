@@ -874,13 +874,19 @@ with tab5:
                 labels=STRESS_ORDER,
                 output_dict=True,
             )
+            report_rows = STRESS_ORDER + ["macro avg", "weighted avg"]
             report_df = (
                 pd.DataFrame(report_dict)
-                .T.loc[STRESS_ORDER, ["precision", "recall", "f1-score", "support"]]
+                .T.loc[report_rows, ["precision", "recall", "f1-score", "support"]]
                 .round(3)
             )
             report_df["support"] = report_df["support"].astype(int)
-            st.dataframe(report_df, width="stretch")
+            st.dataframe(
+                report_df,
+                width="stretch",
+                height="stretch",
+                row_height=54,
+            )
 
 # ===========================================================================
 # TAB 6 - MAKE A PREDICTION
