@@ -792,14 +792,18 @@ with tab6:
     pred_form_col, pred_side_col = st.columns([1.7, 1.0])
 
     with pred_side_col:
-        with st.container(border=True):
+        with st.container(border=True, height="stretch"):
             st.markdown("#### Model reliability")
             r1, r2 = st.columns(2)
             r1.metric("Test accuracy", f"{model_bundle['accuracy']:.2%}", border=True)
             r2.metric("Test error rate", f"{model_bundle['error_rate']:.2%}", border=True)
             st.caption(
                 "Predictions are produced by the Random Forest Pipeline trained on "
-                "4,000 student records and verified on 1,000 test records."
+                "4,000 student records and verified on 1,000 unseen test records."
+            )
+            st.markdown(
+                "- **Preprocessing:** `OneHotEncoder` + negative activity clipping\n"
+                "- **Leakage protection:** Fitted on training split only"
             )
 
     with pred_form_col:
@@ -917,23 +921,29 @@ with tab6:
         )
         prob_df["Probability (%)"] = (prob_df["Probability"] * 100).round(1)
 
-        badge_colors = {
-            "Low": "green",
-            "Medium": "orange",
-            "High": "red",
-            "Very High": "red",
+        result_colors = {
+            "Low": "#2d6a4f",
+            "Medium": "#d97706",
+            "High": "#e76f51",
+            "Very High": "#b51736",
         }
+        res_color = result_colors.get(prediction, "#2d6a4f")
+        top_prob = float(
+            prob_df.loc[prob_df["Stress_Level"] == prediction, "Probability (%)"].iloc[0]
+        )
         st.space("small")
         with st.container(border=True):
             st.markdown("#### Prediction result")
             res_c1, res_c2, res_c3 = st.columns([0.9, 1.4, 1.0], gap="large")
             with res_c1:
-                st.metric("Predicted stress level", prediction, border=True)
-                st.badge(
-                    f"Stress level: {prediction}",
-                    icon=":material/psychology:",
-                    color=badge_colors.get(prediction, "blue"),
-                )
+                with st.container(border=True):
+                    st.caption("Predicted stress level")
+                    st.html(
+                        f"<div style='font-size: 2.15rem; font-weight: 700; "
+                        f"line-height: 1.15; color: {res_color}; margin: 0.25rem 0;'>"
+                        f"{prediction}</div>"
+                    )
+                    st.caption(f"Confidence: {top_prob:.1f}%")
             with res_c2:
                 fig, ax = plt.subplots(figsize=(5.0, 2.2))
                 sns.barplot(
