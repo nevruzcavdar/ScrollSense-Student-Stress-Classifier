@@ -81,8 +81,17 @@ st.html(
         color: #ffffff !important;
     }
     .stTabs [data-baseweb="tab-highlight"],
-    .stTabs [data-baseweb="tab-border"] {
+    .stTabs [data-baseweb="tab-border"],
+    [data-baseweb="tab-highlight"],
+    [data-baseweb="tab-border"] {
         display: none !important;
+        height: 0 !important;
+        opacity: 0 !important;
+    }
+    .stTabs [role="tab"]::after,
+    .stTabs [role="tab"]::before {
+        display: none !important;
+        content: none !important;
     }
     </style>
     """
