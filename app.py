@@ -56,16 +56,17 @@ st.html(
         justify-content: flex-end;
     }
     .st-key-lang_btn button {
-        width: 44px !important;
-        height: 44px !important;
-        min-width: 44px !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        min-height: 34px !important;
         padding: 0 !important;
         border-radius: 50% !important;
         background-color: #eaf4f2 !important;
         border: 1.5px solid #0d9488 !important;
         color: #0d9488 !important;
         font-weight: 700 !important;
-        font-size: 0.85rem !important;
+        font-size: 0.75rem !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
