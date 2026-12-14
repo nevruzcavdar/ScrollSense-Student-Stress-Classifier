@@ -48,6 +48,9 @@ st.html(
         padding-left: 2.5rem;
         padding-right: 2.5rem;
     }
+    [data-testid="stForm"] {
+        height: 100%;
+    }
     .stTabs [role="tablist"] {
         background-color: #f1ede4 !important;
         padding: 0.45rem 0.75rem !important;
@@ -254,12 +257,6 @@ st.caption(
     "sleep, and lifestyle factors relate to student stress levels.",
     text_alignment="center",
 )
-st.markdown(
-    ":green-badge[:material/verified_user: Leakage-free pipeline] &nbsp;&nbsp; "
-    ":blue-badge[:material/forest: Random Forest] &nbsp;&nbsp; "
-    ":orange-badge[:material/database: 5,000 students]",
-    text_alignment="center",
-)
 
 with st.sidebar:
     st.header("Model summary")
@@ -463,7 +460,7 @@ with tab2:
             st.pyplot(fig)
             plt.close(fig)
         with c2:
-            with st.container(border=True):
+            with st.container(border=True, height="stretch"):
                 st.markdown("##### :material/insights: Interpretation")
                 st.write(
                     "**What this chart shows:** Each point represents a student, colored by "
@@ -517,7 +514,7 @@ with tab2:
             st.pyplot(fig)
             plt.close(fig)
         with c4:
-            with st.container(border=True):
+            with st.container(border=True, height="stretch"):
                 st.markdown("##### :material/insights: Interpretation")
                 st.write(
                     "**What this chart shows:** The median, interquartile range (IQR), and "
@@ -576,7 +573,7 @@ with tab2:
             st.pyplot(fig)
             plt.close(fig)
         with c6:
-            with st.container(border=True):
+            with st.container(border=True, height="stretch"):
                 st.markdown("##### :material/insights: Interpretation")
                 st.write(
                     "**What this chart shows:** The frequency distribution and smoothed density "
@@ -610,44 +607,46 @@ with tab3:
 
     # 2. Correlation analysis
     st.markdown("#### 2. Correlation analysis of numeric variables")
-    corr_col1, corr_col2 = st.columns([1.4, 1.0])
+    corr_col1, corr_col2 = st.columns([1.4, 1.0], gap="medium")
     with corr_col1:
-        corr_matrix = raw_df[model_bundle["num_cols"]].corr()
-        clean_labels = [c.replace("_", " ") for c in corr_matrix.columns]
-        fig, ax = plt.subplots(figsize=(6.8, 4.2))
-        sns.heatmap(
-            corr_matrix,
-            annot=True,
-            fmt=".2f",
-            cmap="RdBu_r",
-            center=0,
-            vmin=-1,
-            vmax=1,
-            xticklabels=clean_labels,
-            yticklabels=clean_labels,
-            annot_kws={"size": 9},
-            ax=ax,
-        )
-        ax.set_title("Correlation heatmap of numeric predictors")
-        plt.xticks(rotation=35, ha="right", fontsize=9)
-        plt.yticks(rotation=0, fontsize=9)
-        plt.tight_layout()
-        st.pyplot(fig)
-        plt.close(fig)
+        with st.container(border=True, height="stretch"):
+            corr_matrix = raw_df[model_bundle["num_cols"]].corr()
+            clean_labels = [c.replace("_", " ") for c in corr_matrix.columns]
+            fig, ax = plt.subplots(figsize=(6.8, 4.2))
+            sns.heatmap(
+                corr_matrix,
+                annot=True,
+                fmt=".2f",
+                cmap="RdBu_r",
+                center=0,
+                vmin=-1,
+                vmax=1,
+                xticklabels=clean_labels,
+                yticklabels=clean_labels,
+                annot_kws={"size": 9},
+                ax=ax,
+            )
+            ax.set_title("Correlation heatmap of numeric predictors")
+            plt.xticks(rotation=35, ha="right", fontsize=9)
+            plt.yticks(rotation=0, fontsize=9)
+            plt.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
     with corr_col2:
-        st.write(
-            "**Interpretation:**\n"
-            "- `Avg_Daily_Usage_Hours` and `Mental_Health_Score` show a strong "
-            "negative correlation (**-0.82**): heavier social media use is strongly "
-            "associated with lower mental health scores.\n"
-            "- `Daily_Unlocks` also correlates negatively with `Mental_Health_Score` "
-            "(**-0.79**) and positively with `Avg_Daily_Usage_Hours` (**+0.78**).\n"
-            "- `Sleep_Hours_Per_Night` and `Study_Hours` correlate positively with "
-            "`Mental_Health_Score` (**+0.77** and **+0.75**).\n"
-            "- Because tree ensembles handle correlated features well without "
-            "multicollinearity instability, we retain all predictors and evaluate their "
-            "individual importance in Tab 4."
-        )
+        with st.container(border=True, height="stretch"):
+            st.markdown("##### :material/insights: Interpretation")
+            st.write(
+                "- `Avg_Daily_Usage_Hours` and `Mental_Health_Score` show a strong "
+                "negative correlation (**-0.82**): heavier social media use is strongly "
+                "associated with lower mental health scores.\n"
+                "- `Daily_Unlocks` also correlates negatively with `Mental_Health_Score` "
+                "(**-0.79**) and positively with `Avg_Daily_Usage_Hours` (**+0.78**).\n"
+                "- `Sleep_Hours_Per_Night` and `Study_Hours` correlate positively with "
+                "`Mental_Health_Score` (**+0.77** and **+0.75**).\n"
+                "- Because tree ensembles handle correlated features well without "
+                "multicollinearity instability, we retain all predictors and evaluate their "
+                "individual importance in Tab 4."
+            )
 
     st.space("small")
 
@@ -695,12 +694,18 @@ with tab3:
     )
     prep = model_bundle["pipeline"].named_steps["preprocessor"]
     n_encoded_cols = len(prep.get_feature_names_out())
-    enc_col1, enc_col2 = st.columns(2)
-    enc_col1.metric("Raw predictor columns (before encoding)", "12", border=True)
+    enc_col1, enc_col2 = st.columns(2, gap="medium")
+    enc_col1.metric(
+        "Raw predictor columns (before encoding)",
+        "12",
+        border=True,
+        height="stretch",
+    )
     enc_col2.metric(
         "Model input columns (after OneHotEncoder on train set)",
         f"{n_encoded_cols}",
         border=True,
+        height="stretch",
     )
 
     st.space("small")
@@ -793,31 +798,33 @@ with tab4:
 # ===========================================================================
 with tab5:
     st.subheader("Model selection and leakage-free Pipeline")
-    m_col1, m_col2 = st.columns([1.5, 1.0])
+    m_col1, m_col2 = st.columns([1.5, 1.0], gap="medium")
 
     with m_col1:
-        st.write(
-            "**Why Random Forest (`RandomForestClassifier`)?**\n"
-            "1. **Mixed data types:** Our dataset combines 7 numeric features and "
-            "5 categorical features (including high-cardinality `Country`).\n"
-            "2. **Non-linear interactions:** Stress arises from interactions between "
-            "screen time, sleep deprivation, and study load, which decision trees "
-            "capture naturally.\n"
-            "3. **Scale invariance:** As noted in Tab 3, Random Forest does not "
-            "require feature scaling.\n\n"
-            "**Pipeline structure (fitted on 80% training set only):**\n"
-            "1. `FunctionTransformer(clip_negative_activity)` — clips negative "
-            "`Physical_Activity_Hours` to `0.0`.\n"
-            "2. `ColumnTransformer` — passes numeric features through and applies "
-            "`OneHotEncoder(handle_unknown='ignore')` to categorical features.\n"
-            "3. `RandomForestClassifier(n_estimators=150, random_state=42)`."
-        )
+        with st.container(border=True, height="stretch"):
+            st.write(
+                "**Why Random Forest (`RandomForestClassifier`)?**\n"
+                "1. **Mixed data types:** Our dataset combines 7 numeric features and "
+                "5 categorical features (including high-cardinality `Country`).\n"
+                "2. **Non-linear interactions:** Stress arises from interactions between "
+                "screen time, sleep deprivation, and study load, which decision trees "
+                "capture naturally.\n"
+                "3. **Scale invariance:** As noted in Tab 3, Random Forest does not "
+                "require feature scaling.\n\n"
+                "**Pipeline structure (fitted on 80% training set only):**\n"
+                "1. `FunctionTransformer(clip_negative_activity)` — clips negative "
+                "`Physical_Activity_Hours` to `0.0`.\n"
+                "2. `ColumnTransformer` — passes numeric features through and applies "
+                "`OneHotEncoder(handle_unknown='ignore')` to categorical features.\n"
+                "3. `RandomForestClassifier(n_estimators=150, random_state=42)`."
+            )
 
     with m_col2:
-        with st.container(border=True):
+        with st.container(border=True, height="stretch"):
             st.markdown("#### Test set performance")
-            st.metric("Accuracy", f"{model_bundle['accuracy']:.2%}", border=True)
-            st.metric("Error rate", f"{model_bundle['error_rate']:.2%}", border=True)
+            p1, p2 = st.columns(2)
+            p1.metric("Accuracy", f"{model_bundle['accuracy']:.2%}", border=True, height="stretch")
+            p2.metric("Error rate", f"{model_bundle['error_rate']:.2%}", border=True, height="stretch")
             st.caption(
                 f"Evaluated on {len(model_bundle['y_test']):,} unseen test samples "
                 "(20% stratified split)."
@@ -883,15 +890,11 @@ with tab6:
         with st.container(border=True, height="stretch"):
             st.markdown("#### Model reliability")
             r1, r2 = st.columns(2)
-            r1.metric("Test accuracy", f"{model_bundle['accuracy']:.2%}", border=True)
-            r2.metric("Test error rate", f"{model_bundle['error_rate']:.2%}", border=True)
+            r1.metric("Test accuracy", f"{model_bundle['accuracy']:.2%}", border=True, height="stretch")
+            r2.metric("Test error rate", f"{model_bundle['error_rate']:.2%}", border=True, height="stretch")
             st.caption(
                 "Predictions are produced by the Random Forest Pipeline trained on "
                 "4,000 student records and verified on 1,000 unseen test records."
-            )
-            st.markdown(
-                "- **Preprocessing:** `OneHotEncoder` + negative activity clipping\n"
-                "- **Leakage protection:** Fitted on training split only"
             )
 
     with pred_form_col:
@@ -1025,7 +1028,7 @@ with tab6:
             st.markdown("#### Prediction result")
             res_c1, res_c2, res_c3 = st.columns([0.9, 1.4, 1.0], gap="large")
             with res_c1:
-                with st.container(border=True):
+                with st.container(border=True, height="stretch"):
                     st.caption("Predicted stress level")
                     st.html(
                         f"<div style='font-size: 2.15rem; font-weight: 700; "
