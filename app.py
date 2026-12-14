@@ -52,8 +52,13 @@ st.html(
         padding-right: 2.5rem;
     }
     .st-key-lang_btn {
-        display: flex;
-        justify-content: flex-end;
+        display: flex !important;
+        justify-content: flex-end !important;
+        width: 100% !important;
+    }
+    .st-key-lang_btn > div {
+        width: auto !important;
+        margin-left: auto !important;
     }
     .st-key-lang_btn button {
         width: 34px !important;
@@ -309,7 +314,7 @@ def toggle_lang() -> None:
     st.session_state["lang"] = "TR" if st.session_state["lang"] == "EN" else "EN"
 
 
-_, lang_col = st.columns([9.0, 1.0])
+_, lang_col = st.columns([11.0, 1.0])
 with lang_col:
     st.button(
         st.session_state["lang"],
