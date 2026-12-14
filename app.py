@@ -32,7 +32,7 @@ st.html(
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     }
     .stMainBlockContainer {
-        padding-top: 1.75rem;
+        padding-top: 4rem;
     }
     </style>
     """
