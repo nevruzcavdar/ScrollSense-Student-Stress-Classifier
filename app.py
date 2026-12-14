@@ -263,7 +263,8 @@ model_bundle = train_pipeline(test_size=0.2, n_estimators=150)
 # ---------------------------------------------------------------------------
 st.title("ScrollSense: Student Stress Classifier", text_alignment="center")
 st.caption(
-    "Exploring how social media habits and lifestyle shape student stress.",
+    "An interactive data science workflow exploring how daily social media habits, "
+    "sleep, and lifestyle factors relate to student stress levels.",
     text_alignment="center",
 )
 
