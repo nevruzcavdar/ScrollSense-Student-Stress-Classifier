@@ -267,11 +267,11 @@ model_bundle = train_pipeline(test_size=0.2, n_estimators=150)
 # ---------------------------------------------------------------------------
 st.html(
     """
-    <h1 style="text-align: center; font-family: 'Playfair Display', Georgia, serif !important; font-size: 2.65rem; line-height: 1.15; margin: 0 0 0.35rem 0; color: #132a27;">
-        <span style="font-style: italic; font-weight: 500; color: #0d9488;">ScrollSense:</span>
-        <span style="font-style: normal; font-weight: 800;"> Student Stress Classifier</span>
+    <h1 style="text-align: center; font-size: 2.55rem; line-height: 1.15; margin: 0 0 0.35rem 0; color: #132a27;">
+        <span style="font-family: 'Playfair Display', Georgia, serif !important; font-style: italic; font-weight: 600; color: #0d9488;">ScrollSense:</span>
+        <span style="font-family: 'Jost', sans-serif !important; font-style: normal; font-weight: 700;"> Student Stress Classifier</span>
     </h1>
-    <p style="text-align: center; font-family: 'Playfair Display', Georgia, serif !important; font-style: italic; font-size: 1.08rem; color: #465d59; margin: 0 0 0.75rem 0;">
+    <p style="text-align: center; font-family: 'Jost', sans-serif !important; font-style: normal; font-size: 1.05rem; color: #465d59; margin: 0 0 0.75rem 0;">
         An interactive data science workflow exploring how daily social media habits, sleep and lifestyle factors relate to student stress levels.
     </p>
     """
