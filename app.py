@@ -35,6 +35,37 @@ st.html(
         padding-top: 3.5rem;
         padding-bottom: 2rem;
     }
+    div[data-baseweb="tab-list"] {
+        background-color: #f1ede4;
+        padding: 0.35rem;
+        border-radius: 12px;
+        border: 1px solid #dfd8ca;
+        gap: 0.35rem;
+    }
+    button[data-baseweb="tab"] {
+        border-radius: 8px !important;
+        padding: 0.45rem 0.95rem !important;
+        font-weight: 500 !important;
+        color: #2f3e38 !important;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    button[data-baseweb="tab"]:hover {
+        background-color: #e2ebe5 !important;
+        color: #1b4332 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background-color: #2d6a4f !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        box-shadow: 0 2px 6px rgba(45, 106, 79, 0.22);
+    }
+    button[data-baseweb="tab"][aria-selected="true"] * {
+        color: #ffffff !important;
+    }
+    div[data-baseweb="tab-highlight"],
+    div[data-baseweb="tab-border"] {
+        display: none !important;
+    }
     </style>
     """
 )
