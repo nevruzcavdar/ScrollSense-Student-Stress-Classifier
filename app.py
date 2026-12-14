@@ -32,7 +32,8 @@ st.html(
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     }
     .stMainBlockContainer {
-        padding-top: 4rem;
+        padding-top: 3.5rem;
+        padding-bottom: 2rem;
     }
     </style>
     """
@@ -793,8 +794,9 @@ with tab6:
     with pred_side_col:
         with st.container(border=True):
             st.markdown("#### Model reliability")
-            st.metric("Test accuracy", f"{model_bundle['accuracy']:.2%}", border=True)
-            st.metric("Test error rate", f"{model_bundle['error_rate']:.2%}", border=True)
+            r1, r2 = st.columns(2)
+            r1.metric("Test accuracy", f"{model_bundle['accuracy']:.2%}", border=True)
+            r2.metric("Test error rate", f"{model_bundle['error_rate']:.2%}", border=True)
             st.caption(
                 "Predictions are produced by the Random Forest Pipeline trained on "
                 "4,000 student records and verified on 1,000 test records."
@@ -802,7 +804,7 @@ with tab6:
 
     with pred_form_col:
         with st.form("prediction_form"):
-            f1, f2, f3 = st.columns(3)
+            f1, f2, f3, f4 = st.columns(4)
             with f1:
                 age = st.number_input("Age", min_value=15, max_value=35, value=21)
                 gender = st.selectbox(
@@ -812,6 +814,8 @@ with tab6:
                     "Academic level",
                     sorted(raw_df["Academic_Level"].unique().tolist()),
                 )
+
+            with f2:
                 country = st.selectbox(
                     "Country",
                     ["Other"]
@@ -819,8 +823,6 @@ with tab6:
                         c for c in raw_df["Country"].unique() if c != "Other"
                     ),
                 )
-
-            with f2:
                 platform = st.selectbox(
                     "Most used platform",
                     sorted(raw_df["Most_Used_Platform"].unique().tolist()),
@@ -829,8 +831,10 @@ with tab6:
                     "Purpose of use",
                     sorted(raw_df["Purpose_Of_Use"].unique().tolist()),
                 )
+
+            with f3:
                 avg_usage = st.slider(
-                    "Average daily usage (hours)",
+                    "Daily usage (hrs)",
                     min_value=0.5,
                     max_value=12.0,
                     value=5.0,
@@ -843,31 +847,31 @@ with tab6:
                     value=160,
                     step=5,
                 )
-
-            with f3:
                 study_hours = st.slider(
-                    "Study hours per day",
+                    "Study (hrs/day)",
                     min_value=0.0,
                     max_value=10.0,
                     value=3.0,
                     step=0.1,
                 )
+
+            with f4:
                 physical_activity = st.slider(
-                    "Physical activity (hours/day)",
+                    "Physical activity (hrs)",
                     min_value=0.0,
                     max_value=5.0,
                     value=1.5,
                     step=0.1,
                 )
                 sleep_hours = st.slider(
-                    "Sleep hours per night",
+                    "Sleep (hrs/night)",
                     min_value=3.0,
                     max_value=10.0,
                     value=6.5,
                     step=0.1,
                 )
                 mental_health = st.slider(
-                    "Mental health score (1–10)",
+                    "Mental health (1–10)",
                     min_value=1.0,
                     max_value=10.0,
                     value=6.0,
