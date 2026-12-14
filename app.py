@@ -24,13 +24,13 @@ st.set_page_config(
 st.html(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&display=swap');
     :root {
-        --st-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", sans-serif;
-        --st-heading-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+        --st-font: 'Jost', sans-serif;
+        --st-heading-font: 'Jost', sans-serif;
     }
-    html, body, .stApp, h1, h2, h3, h4, h5, h6 {
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+    html, body, .stApp, h2, h3, h4, h5, h6 {
+        font-family: 'Jost', sans-serif;
     }
     h1 {
         font-size: 2.35rem !important;
