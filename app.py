@@ -12,6 +12,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder
 
+from translations import TRANSLATIONS
+
 # ---------------------------------------------------------------------------
 # Page configuration
 # ---------------------------------------------------------------------------
@@ -266,132 +268,120 @@ raw_df = load_data()
 model_bundle = train_pipeline(test_size=0.2, n_estimators=150)
 
 # ---------------------------------------------------------------------------
-# Header & Sidebar (global model metrics always accessible)
+# Language selector (top-right) & Header & Sidebar
 # ---------------------------------------------------------------------------
+_, lang_col = st.columns([8.2, 1.3])
+with lang_col:
+    selected_lang = st.segmented_control(
+        "Language",
+        options=["EN", "TR"],
+        default="EN",
+        label_visibility="collapsed",
+        width="stretch",
+        key="lang_toggle",
+    )
+lang = selected_lang if selected_lang in TRANSLATIONS else "EN"
+t = TRANSLATIONS[lang]
+
 st.html(
-    """
-    <h1 style="text-align: center; font-size: 2.55rem; line-height: 1.15; margin: 0 0 0.35rem 0; color: #132a27;">
+    f"""
+    <h1 style="text-align: center; font-size: 2.55rem; line-height: 1.15; margin: -0.5rem 0 0.35rem 0; color: #132a27;">
         <span style="font-family: 'Playfair Display', Georgia, serif !important; font-style: italic; font-weight: 600; color: #0d9488;">ScrollSense:</span>
-        <span style="font-family: 'Jost', sans-serif !important; font-style: normal; font-weight: 700;"> Student Stress Classifier</span>
+        <span style="font-family: 'Jost', sans-serif !important; font-style: normal; font-weight: 700;"> {t["title_suffix"]}</span>
     </h1>
     <p style="text-align: center; font-family: 'Jost', sans-serif !important; font-style: normal; font-size: 1.05rem; color: #465d59; margin: 0;">
-        An interactive data science workflow exploring how daily social media habits, sleep and lifestyle factors relate to student stress levels.
+        {t["subtitle"]}
     </p>
     """
 )
 
 with st.sidebar:
-    st.header("Model summary")
-    st.badge("Leakage-free", icon=":material/verified_user:", color="green")
-    st.write("**Algorithm:** Random Forest Classifier")
-    st.write("**Split:** 80% train / 20% test (`random_state=42`)")
-    st.metric("Test accuracy", f"{model_bundle['accuracy']:.1%}", border=True)
-    st.metric("Test error rate", f"{model_bundle['error_rate']:.1%}", border=True)
-    st.caption(
-        "All preprocessing steps are fitted on the training set only inside a "
-        "scikit-learn Pipeline to prevent data leakage."
-    )
+    st.header(t["sidebar_header"])
+    st.badge(t["sidebar_badge"], icon=":material/verified_user:", color="green")
+    st.write(t["sidebar_algo_label"])
+    st.write(t["sidebar_split_label"])
+    st.metric(t["sidebar_acc"], f"{model_bundle['accuracy']:.1%}", border=True)
+    st.metric(t["sidebar_err"], f"{model_bundle['error_rate']:.1%}", border=True)
+    st.caption(t["sidebar_caption"])
 
 # ---------------------------------------------------------------------------
 # Six-tab layout
 # ---------------------------------------------------------------------------
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
-    [
-        ":material/dataset: Data overview",
-        ":material/bar_chart: Data visualization",
-        ":material/tune: Data pre-processing",
-        ":material/star: Feature importance",
-        ":material/model_training: Classification model",
-        ":material/online_prediction: Make a prediction",
-    ]
-)
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(t["tabs"])
 
 # ===========================================================================
 # TAB 1 - DATA OVERVIEW
 # ===========================================================================
 with tab1:
-    st.subheader("Problem statement and relevance")
-    st.write(
-        "Excessive social media use, frequent phone checking, and sleep disruption "
-        "have become central challenges for student digital wellbeing. Predicting a "
-        "student's **stress level** (`Low`, `Medium`, `High`, `Very High`) from "
-        "daily screen habits and lifestyle routines helps university counseling "
-        "centers, educators, and digital wellbeing tools identify high-risk patterns "
-        "early and encourage healthier screen-life balance."
-    )
+    st.subheader(t["t1_problem_header"])
+    st.write(t["t1_problem_body"])
 
     with st.container(border=True):
-        st.markdown(
-            f"**Dataset:** Student Social Media and Mental Health Impact  \n"
-            f"**Source:** [GitHub — End-to-End ML Pipeline for Behavioral Health]"
-            f"({DATASET_URL})  \n"
-            f"**Unit of observation:** Each row represents **one student** with their "
-            f"demographics, daily social media usage, lifestyle habits, and self-reported "
-            f"stress level."
-        )
+        st.markdown(t["t1_dataset_card"].format(url=DATASET_URL))
 
     k1, k2, k3, k4 = st.columns(4, gap="medium")
     k1.metric(
-        "Total rows",
+        t["kpi_rows"],
         f"{raw_df.shape[0]:,}",
-        delta="Student records",
+        delta=t["kpi_rows_delta"],
         delta_color="off",
         delta_arrow="off",
         border=True,
         height="stretch",
     )
     k2.metric(
-        "Total columns",
+        t["kpi_cols"],
         f"{raw_df.shape[1]}",
-        delta="12 predictors · 1 target",
+        delta=t["kpi_cols_delta"],
         delta_color="off",
         delta_arrow="off",
         border=True,
         height="stretch",
     )
     k3.metric(
-        "Predictive features",
+        t["kpi_feats"],
         "12",
-        delta="7 numeric · 5 categorical",
+        delta=t["kpi_feats_delta"],
         delta_color="off",
         delta_arrow="off",
         border=True,
         height="stretch",
     )
     k4.metric(
-        "Target classes",
+        t["kpi_classes"],
         "4",
-        delta="Low to Very High",
+        delta=t["kpi_classes_delta"],
         delta_color="off",
         delta_arrow="off",
         border=True,
         height="stretch",
     )
 
-    st.subheader("Dataset preview")
+    st.subheader(t["t1_preview"])
     st.dataframe(raw_df.head(20), width="stretch", height=220)
 
     col_left, col_right = st.columns(2, gap="medium")
     with col_left:
         with st.container(border=True, height="stretch"):
-            st.markdown("#### Column types and missing values")
+            st.markdown(f"#### {t['t1_schema']}")
+            schema_cols = t["schema_cols"]
             schema_df = pd.DataFrame(
                 {
-                    "Column": raw_df.columns,
-                    "Role": [
-                        "Target" if c == "Stress_Level" else "Predictor"
+                    schema_cols[0]: raw_df.columns,
+                    schema_cols[1]: [
+                        t["role_target"] if c == "Stress_Level" else t["role_predictor"]
                         for c in raw_df.columns
                     ],
-                    "Data type": [str(t) for t in raw_df.dtypes],
-                    "Unique values": [raw_df[c].nunique() for c in raw_df.columns],
-                    "Missing": [int(raw_df[c].isna().sum()) for c in raw_df.columns],
+                    schema_cols[2]: [str(t_val) for t_val in raw_df.dtypes],
+                    schema_cols[3]: [raw_df[c].nunique() for c in raw_df.columns],
+                    schema_cols[4]: [int(raw_df[c].isna().sum()) for c in raw_df.columns],
                 }
             )
             st.dataframe(schema_df, width="stretch", hide_index=True, height=300)
 
     with col_right:
         with st.container(border=True, height="stretch"):
-            st.markdown("#### Target class distribution (Stress_Level)")
+            st.markdown(f"#### {t['t1_dist']}")
             counts = raw_df["Stress_Level"].value_counts().reindex(STRESS_ORDER)
             fig, ax = plt.subplots(figsize=(6.2, 3.1))
             sns.barplot(
@@ -402,9 +392,9 @@ with tab1:
                 legend=False,
                 ax=ax,
             )
-            ax.set_title("Distribution of stress level classes")
-            ax.set_xlabel("Stress level")
-            ax.set_ylabel("Number of students")
+            ax.set_title(t["t1_dist_chart_title"])
+            ax.set_xlabel(t["t1_dist_xlabel"])
+            ax.set_ylabel(t["t1_dist_ylabel"])
             ax.set_ylim(0, counts.max() * 1.16)
             for i, v in enumerate(counts.values):
                 ax.text(i, v + counts.max() * 0.025, f"{v:,}", ha="center", fontweight="bold")
@@ -412,28 +402,25 @@ with tab1:
             st.pyplot(fig)
             plt.close(fig)
 
-    st.subheader("Summary statistics (numeric variables)")
+    st.subheader(t["t1_stats"])
     st.dataframe(raw_df.describe().T.round(2), width="stretch")
 
 # ===========================================================================
 # TAB 2 - DATA VISUALIZATION
 # ===========================================================================
 with tab2:
-    st.subheader("Exploratory visualizations")
-    st.write(
-        "Select variables below to explore how daily digital habits and lifestyle "
-        "metrics differ across the four `Stress_Level` classes."
-    )
+    st.subheader(t["t2_header"])
+    st.write(t["t2_intro"])
 
     num_cols = model_bundle["num_cols"]
 
     # Chart 1: Scatter plot
     with st.container(border=True):
-        st.markdown("#### 1. Scatter plot: two numeric variables by stress level")
+        st.markdown(t["t2_c1_title"])
         sc_col1, sc_col2 = st.columns(2, gap="medium")
         with sc_col1:
             x_var = st.selectbox(
-                "X-axis variable",
+                t["t2_c1_x"],
                 num_cols,
                 index=num_cols.index("Avg_Daily_Usage_Hours"),
                 format_func=lambda c: c.replace("_", " "),
@@ -441,7 +428,7 @@ with tab2:
             )
         with sc_col2:
             y_var = st.selectbox(
-                "Y-axis variable",
+                t["t2_c1_y"],
                 num_cols,
                 index=num_cols.index("Sleep_Hours_Per_Night"),
                 format_func=lambda c: c.replace("_", " "),
@@ -464,7 +451,7 @@ with tab2:
                 ax=ax,
             )
             ax.set_title(
-                f"{y_var.replace('_', ' ')} vs. {x_var.replace('_', ' ')} (1,200-row sample)",
+                f"{y_var.replace('_', ' ')} vs. {x_var.replace('_', ' ')} ({t['t2_c1_sample']})",
                 pad=34,
                 fontsize=11.5,
                 fontweight="semibold",
@@ -483,26 +470,16 @@ with tab2:
             plt.close(fig)
         with c2:
             with st.container(border=True, height="stretch"):
-                st.markdown("##### :material/insights: Interpretation")
-                st.write(
-                    "**What this chart shows:** Each point represents a student, colored by "
-                    "their stress level.\n\n"
-                    "**Observation:** Students with higher daily social media usage and fewer "
-                    "hours of sleep cluster strongly in the `High` and `Very High` stress "
-                    "classes, while `Low` stress students concentrate in lower-usage, "
-                    "higher-sleep regions.\n\n"
-                    "**Meaning for classification:** Because the classes form visible diagonal "
-                    "bands with some overlap in the middle, non-linear decision boundaries "
-                    "(such as Random Forest) are well suited to separate them."
-                )
+                st.markdown(t["t2_interp_title"])
+                st.write(t["t2_c1_interp"])
 
     st.space("small")
 
     # Chart 2: Box plot
     with st.container(border=True):
-        st.markdown("#### 2. Box plot: comparing a numeric variable across stress classes")
+        st.markdown(t["t2_c2_title"])
         box_var = st.selectbox(
-            "Variable to compare across stress classes",
+            t["t2_c2_var"],
             num_cols,
             index=num_cols.index("Daily_Unlocks"),
             format_func=lambda c: c.replace("_", " "),
@@ -525,36 +502,28 @@ with tab2:
                 ax=ax,
             )
             ax.set_title(
-                f"{box_var.replace('_', ' ')} across stress classes",
+                t["t2_c2_chart"].format(var=box_var.replace("_", " ")),
                 pad=14,
                 fontsize=11.5,
                 fontweight="semibold",
             )
-            ax.set_xlabel("Stress level")
+            ax.set_xlabel(t["t1_dist_xlabel"])
             ax.set_ylabel(box_var.replace("_", " "))
             plt.tight_layout()
             st.pyplot(fig)
             plt.close(fig)
         with c4:
             with st.container(border=True, height="stretch"):
-                st.markdown("##### :material/insights: Interpretation")
-                st.write(
-                    "**What this chart shows:** The median, interquartile range (IQR), and "
-                    "outliers of the selected variable for each stress group.\n\n"
-                    "**Observation:** For `Daily_Unlocks`, the median rises steadily from "
-                    "`Low` (~115 unlocks/day) to `Very High` (~210 unlocks/day) with clear "
-                    "separation between the `Low` and `Very High` interquartile ranges.\n\n"
-                    "**Meaning for classification:** Strong monotonic shifts across classes "
-                    "make this variable a high-signal predictor for classifying stress."
-                )
+                st.markdown(t["t2_interp_title"])
+                st.write(t["t2_c2_interp"])
 
     st.space("small")
 
     # Chart 3: Histogram
     with st.container(border=True):
-        st.markdown("#### 3. Histogram: distribution of a numeric variable")
+        st.markdown(t["t2_c3_title"])
         hist_var = st.selectbox(
-            "Variable for histogram",
+            t["t2_c3_var"],
             num_cols,
             index=num_cols.index("Mental_Health_Score"),
             format_func=lambda c: c.replace("_", " "),
@@ -576,13 +545,13 @@ with tab2:
                 ax=ax,
             )
             ax.set_title(
-                f"Distribution of {hist_var.replace('_', ' ')} by stress level",
+                t["t2_c3_chart"].format(var=hist_var.replace("_", " ")),
                 pad=34,
                 fontsize=11.5,
                 fontweight="semibold",
             )
             ax.set_xlabel(hist_var.replace("_", " "))
-            ax.set_ylabel("Count")
+            ax.set_ylabel(t["t2_c3_ylabel"])
             sns.move_legend(
                 ax,
                 "lower center",
@@ -596,39 +565,23 @@ with tab2:
             plt.close(fig)
         with c6:
             with st.container(border=True, height="stretch"):
-                st.markdown("##### :material/insights: Interpretation")
-                st.write(
-                    "**What this chart shows:** The frequency distribution and smoothed density "
-                    "of the selected numeric feature split by stress class.\n\n"
-                    "**Observation:** `Mental_Health_Score` is roughly bell-shaped overall "
-                    "around 6.2, but its distribution shifts sharply leftward for `Very High` "
-                    "stress students and rightward for `Low` stress students.\n\n"
-                    "**Meaning for classification:** Distinct class peaks confirm that "
-                    "mental health and usage intensity carry complementary predictive signal."
-                )
+                st.markdown(t["t2_interp_title"])
+                st.write(t["t2_c3_interp"])
 
 # ===========================================================================
 # TAB 3 - DATA PRE-PROCESSING
 # ===========================================================================
 with tab3:
-    st.subheader("Pre-processing steps and data quality checks")
-    st.write(
-        "Every pre-processing step below is justified by the dataset's actual "
-        "properties. Note that all data-dependent steps used for modeling are fitted "
-        "**on the training set only** inside a scikit-learn `Pipeline` to prevent "
-        "data leakage."
-    )
+    st.subheader(t["t3_header"])
+    st.write(t["t3_intro"])
 
     # 1. Missing values check
-    st.markdown("#### 1. Missing value detection")
+    st.markdown(t["t3_s1"])
     total_missing = int(raw_df.isna().sum().sum())
-    st.success(
-        f"Missing value check complete: **{total_missing} missing values** found "
-        "across all 5,000 rows and 13 columns. No imputation is required."
-    )
+    st.success(t["t3_s1_msg"].format(n=total_missing))
 
     # 2. Correlation analysis
-    st.markdown("#### 2. Correlation analysis of numeric variables")
+    st.markdown(t["t3_s2"])
     corr_col1, corr_col2 = st.columns([1.4, 1.0], gap="medium")
     with corr_col1:
         with st.container(border=True, height="stretch"):
@@ -648,7 +601,7 @@ with tab3:
                 annot_kws={"size": 9},
                 ax=ax,
             )
-            ax.set_title("Correlation heatmap of numeric predictors")
+            ax.set_title(t["t3_s2_chart"])
             plt.xticks(rotation=35, ha="right", fontsize=9)
             plt.yticks(rotation=0, fontsize=9)
             plt.tight_layout()
@@ -656,44 +609,28 @@ with tab3:
             plt.close(fig)
     with corr_col2:
         with st.container(border=True, height="stretch"):
-            st.markdown("##### :material/insights: Interpretation")
-            st.write(
-                "- `Avg_Daily_Usage_Hours` and `Mental_Health_Score` show a strong "
-                "negative correlation (**-0.82**): heavier social media use is strongly "
-                "associated with lower mental health scores.\n"
-                "- `Daily_Unlocks` also correlates negatively with `Mental_Health_Score` "
-                "(**-0.79**) and positively with `Avg_Daily_Usage_Hours` (**+0.78**).\n"
-                "- `Sleep_Hours_Per_Night` and `Study_Hours` correlate positively with "
-                "`Mental_Health_Score` (**+0.77** and **+0.75**).\n"
-                "- Because tree ensembles handle correlated features well without "
-                "multicollinearity instability, we retain all predictors and evaluate their "
-                "individual importance in Tab 4."
-            )
+            st.markdown(t["t2_interp_title"])
+            st.write(t["t3_s2_interp"])
 
     st.space("small")
 
     # 3. Domain-validity / anomaly handling
-    st.markdown("#### 3. Anomaly handling: negative `Physical_Activity_Hours`")
+    st.markdown(t["t3_s3"])
     neg_count = int((raw_df["Physical_Activity_Hours"] < 0).sum())
-    st.write(
-        f"Inspecting `describe()` reveals **{neg_count} rows** where "
-        "`Physical_Activity_Hours` is negative (minimum `-0.4` hours), which is "
-        "physically impossible. Inside our Pipeline (`FunctionTransformer`), we clip "
-        "values below `0.0` to `0.0`. Because `0.0` is a fixed domain bound rather "
-        "than a statistic learned from data, this step introduces zero data leakage."
-    )
+    st.write(t["t3_s3_desc"].format(n=neg_count))
 
     cleaned_preview = clip_negative_activity(raw_df)
+    ba_cols = t["t3_s3_cols"]
     before_after_df = pd.DataFrame(
         {
-            "Metric": ["Minimum", "Count < 0", "Mean", "Std Dev"],
-            "Before clipping": [
+            ba_cols[0]: t["t3_s3_metrics"],
+            ba_cols[1]: [
                 round(float(raw_df["Physical_Activity_Hours"].min()), 2),
                 neg_count,
                 round(float(raw_df["Physical_Activity_Hours"].mean()), 3),
                 round(float(raw_df["Physical_Activity_Hours"].std()), 3),
             ],
-            "After clipping": [
+            ba_cols[2]: [
                 round(float(cleaned_preview["Physical_Activity_Hours"].min()), 2),
                 int((cleaned_preview["Physical_Activity_Hours"] < 0).sum()),
                 round(float(cleaned_preview["Physical_Activity_Hours"].mean()), 3),
@@ -706,25 +643,19 @@ with tab3:
     st.space("small")
 
     # 4. Categorical encoding
-    st.markdown("#### 4. Encoding of categorical variables (`OneHotEncoder`)")
-    st.write(
-        "The dataset contains 5 categorical predictors (`Gender`, `Country`, "
-        "`Academic_Level`, `Most_Used_Platform`, `Purpose_Of_Use`). Scikit-learn's "
-        "`RandomForestClassifier` requires numeric inputs, so we apply "
-        "`OneHotEncoder(handle_unknown='ignore')` inside a `ColumnTransformer` "
-        "fitted **only on the training set**."
-    )
+    st.markdown(t["t3_s4"])
+    st.write(t["t3_s4_desc"])
     prep = model_bundle["pipeline"].named_steps["preprocessor"]
     n_encoded_cols = len(prep.get_feature_names_out())
     enc_col1, enc_col2 = st.columns(2, gap="medium")
     enc_col1.metric(
-        "Raw predictor columns (before encoding)",
+        t["t3_s4_m1"],
         "12",
         border=True,
         height="stretch",
     )
     enc_col2.metric(
-        "Model input columns (after OneHotEncoder on train set)",
+        t["t3_s4_m2"],
         f"{n_encoded_cols}",
         border=True,
         height="stretch",
@@ -733,33 +664,19 @@ with tab3:
     st.space("small")
 
     # 5. Scale check
-    st.markdown("#### 5. Scale check and normalization decision")
+    st.markdown(t["t3_s5"])
     scale_df = raw_df[model_bundle["num_cols"]].describe().T[["min", "mean", "max"]].round(2)
     st.dataframe(scale_df, width="stretch")
     with st.container(border=True):
-        st.markdown("##### :material/balance: Scale check decision")
-        st.write(
-            "The numeric features operate on very different scales — for example, "
-            "`Daily_Unlocks` ranges from `62` to `273`, whereas `Physical_Activity_Hours` "
-            "ranges from `0.0` to `4.1` and `Avg_Daily_Usage_Hours` from `1.0` to `8.8`.\n\n"
-            "If we used a distance-based algorithm like **k-Nearest Neighbors (kNN)**, "
-            "normalization (`StandardScaler`) would be mandatory so `Daily_Unlocks` does not "
-            "dominate Euclidean distances. However, because we use **Random Forest** in Tab 5 "
-            "— a tree-based model that splits each feature independently by threshold — "
-            "normalization is **not needed** and would not change tree splits."
-        )
+        st.markdown(t["t3_s5_title"])
+        st.write(t["t3_s5_body"])
 
 # ===========================================================================
 # TAB 4 - FEATURE IMPORTANCE & SELECTION
 # ===========================================================================
 with tab4:
-    st.subheader("Feature importance on the training set")
-    st.write(
-        "To avoid data leakage, feature importance is computed **only on the 80% "
-        "training set** using the fitted `RandomForestClassifier` (`random_state=42`). "
-        "For one-hot encoded categorical variables, we sum the Gini importances of "
-        "all dummy columns belonging to each original feature."
-    )
+    st.subheader(t["t4_header"])
+    st.write(t["t4_intro"])
 
     imp_df = compute_grouped_feature_importance(
         model_bundle["pipeline"],
@@ -780,9 +697,9 @@ with tab4:
                 color="#0d9488",
                 ax=ax,
             )
-            ax.set_title("Random Forest feature importance (training set)")
-            ax.set_xlabel("Relative importance (%)")
-            ax.set_ylabel("Predictor")
+            ax.set_title(t["t4_chart"])
+            ax.set_xlabel(t["t4_xlabel"])
+            ax.set_ylabel(t["t4_ylabel"])
             max_imp = imp_plot_df["Importance (%)"].max()
             ax.set_xlim(0, max_imp * 1.18)
             for i, v in enumerate(imp_plot_df["Importance (%)"]):
@@ -801,63 +718,36 @@ with tab4:
             )
 
     with st.container(border=True):
-        st.markdown("##### :material/insights: Interpretation of feature ranking")
+        st.markdown(t["t4_interp_title"])
         top_3 = ", ".join(f"`{f}`" for f in imp_df["Feature"].head(3))
         bottom_2 = ", ".join(f"`{f}`" for f in imp_df["Feature"].tail(2))
-        st.write(
-            f"- **Most important predictors:** {top_3} contribute the largest share of "
-            "predictive power. This aligns directly with our Tab 2 visualizations, where "
-            "heavy daily screen time, frequent phone unlocks, low sleep, and lower "
-            "mental health scores clearly separated `High` and `Very High` stress "
-            "students from `Low` stress students.\n"
-            f"- **Least important predictors:** {bottom_2} contribute very little, "
-            "indicating that stress is driven far more by *how much* and *how compulsively* "
-            "students use social media and rest than by demographic labels."
-        )
+        st.write(t["t4_interp_body"].format(top_3=top_3, bottom_2=bottom_2))
 
 # ===========================================================================
 # TAB 5 - CLASSIFICATION MODEL
 # ===========================================================================
 with tab5:
-    st.subheader("Model selection and leakage-free Pipeline")
+    st.subheader(t["t5_header"])
     m_col1, m_col2 = st.columns([1.5, 1.0], gap="medium")
 
     with m_col1:
         with st.container(border=True, height="stretch"):
-            st.write(
-                "**Why Random Forest (`RandomForestClassifier`)?**\n"
-                "1. **Mixed data types:** Our dataset combines 7 numeric features and "
-                "5 categorical features (including high-cardinality `Country`).\n"
-                "2. **Non-linear interactions:** Stress arises from interactions between "
-                "screen time, sleep deprivation, and study load, which decision trees "
-                "capture naturally.\n"
-                "3. **Scale invariance:** As noted in Tab 3, Random Forest does not "
-                "require feature scaling.\n\n"
-                "**Pipeline structure (fitted on 80% training set only):**\n"
-                "1. `FunctionTransformer(clip_negative_activity)` — clips negative "
-                "`Physical_Activity_Hours` to `0.0`.\n"
-                "2. `ColumnTransformer` — passes numeric features through and applies "
-                "`OneHotEncoder(handle_unknown='ignore')` to categorical features.\n"
-                "3. `RandomForestClassifier(n_estimators=150, random_state=42)`."
-            )
+            st.write(t["t5_why"])
 
     with m_col2:
         with st.container(border=True, height="stretch"):
-            st.markdown("#### Test set performance")
+            st.markdown(t["t5_perf_title"])
             p1, p2 = st.columns(2)
-            p1.metric("Accuracy", f"{model_bundle['accuracy']:.2%}", border=True, height="stretch")
-            p2.metric("Error rate", f"{model_bundle['error_rate']:.2%}", border=True, height="stretch")
-            st.caption(
-                f"Evaluated on {len(model_bundle['y_test']):,} unseen test samples "
-                "(20% stratified split)."
-            )
+            p1.metric(t["t5_acc"], f"{model_bundle['accuracy']:.2%}", border=True, height="stretch")
+            p2.metric(t["t5_err"], f"{model_bundle['error_rate']:.2%}", border=True, height="stretch")
+            st.caption(t["t5_perf_cap"].format(n=f"{len(model_bundle['y_test']):,}"))
 
     st.space("small")
 
     cm_col, rep_col = st.columns(2, gap="medium")
     with cm_col:
         with st.container(border=True, height="stretch"):
-            st.markdown("#### Confusion matrix (test set)")
+            st.markdown(t["t5_cm_title"])
             cm = confusion_matrix(
                 model_bundle["y_test"], model_bundle["y_pred"], labels=STRESS_ORDER
             )
@@ -871,16 +761,16 @@ with tab5:
                 yticklabels=STRESS_ORDER,
                 ax=ax,
             )
-            ax.set_title("Confusion matrix on test set")
-            ax.set_xlabel("Predicted label")
-            ax.set_ylabel("True label")
+            ax.set_title(t["t5_cm_chart"])
+            ax.set_xlabel(t["t5_cm_xlabel"])
+            ax.set_ylabel(t["t5_cm_ylabel"])
             plt.tight_layout()
             st.pyplot(fig)
             plt.close(fig)
 
     with rep_col:
         with st.container(border=True, height="stretch"):
-            st.markdown("#### Per-class classification report")
+            st.markdown(t["t5_rep_title"])
             report_dict = classification_report(
                 model_bundle["y_test"],
                 model_bundle["y_pred"],
@@ -905,73 +795,66 @@ with tab5:
 # TAB 6 - MAKE A PREDICTION
 # ===========================================================================
 with tab6:
-    st.subheader("Predict student stress level")
-    st.write(
-        "Enter a student's daily digital habits and lifestyle values below. "
-        "Your input is passed through the exact same fitted scikit-learn `Pipeline` "
-        "used in Tab 5."
-    )
+    st.subheader(t["t6_header"])
+    st.write(t["t6_intro"])
 
     pred_form_col, pred_side_col = st.columns([1.7, 1.0])
 
     with pred_side_col:
         with st.container(border=True, height="stretch"):
-            st.markdown("#### Model reliability")
+            st.markdown(t["t6_rel_title"])
             r1, r2 = st.columns(2)
-            r1.metric("Test accuracy", f"{model_bundle['accuracy']:.2%}", border=True, height="stretch")
-            r2.metric("Test error rate", f"{model_bundle['error_rate']:.2%}", border=True, height="stretch")
-            st.caption(
-                "Predictions are produced by the Random Forest Pipeline trained on "
-                "4,000 student records and verified on 1,000 unseen test records."
-            )
+            r1.metric(t["sidebar_acc"], f"{model_bundle['accuracy']:.2%}", border=True, height="stretch")
+            r2.metric(t["sidebar_err"], f"{model_bundle['error_rate']:.2%}", border=True, height="stretch")
+            st.caption(t["t6_rel_cap"])
 
     with pred_form_col:
         with st.form("prediction_form"):
             f1, f2, f3, f4 = st.columns(4)
             with f1:
-                age = st.number_input("Age", min_value=15, max_value=35, value=21)
+                age = st.number_input(t["f_age"], min_value=15, max_value=35, value=21)
                 gender = st.selectbox(
-                    "Gender", sorted(raw_df["Gender"].unique().tolist())
+                    t["f_gender"], sorted(raw_df["Gender"].unique().tolist())
                 )
                 academic_level = st.selectbox(
-                    "Academic level",
+                    t["f_academic"],
                     sorted(raw_df["Academic_Level"].unique().tolist()),
                 )
 
             with f2:
                 country = st.selectbox(
-                    "Country",
+                    t["f_country"],
                     ["Other"]
                     + sorted(
                         c for c in raw_df["Country"].unique() if c != "Other"
                     ),
                 )
                 platform = st.selectbox(
-                    "Most used platform",
+                    t["f_platform"],
                     sorted(raw_df["Most_Used_Platform"].unique().tolist()),
                 )
                 purpose = st.selectbox(
-                    "Purpose of use",
+                    t["f_purpose"],
                     sorted(raw_df["Purpose_Of_Use"].unique().tolist()),
                 )
 
             with f3:
                 avg_usage = st.slider(
-                    "Daily usage (hrs)",
+                    t["f_usage"],
                     min_value=0.5,
                     max_value=12.0,
                     value=5.0,
                     step=0.1,
                 )
                 daily_unlocks = st.slider(
-                    "Daily phone unlocks",
+                    t["f_unlocks"],
                     min_value=20,
                     max_value=300,
                     value=160,
                     step=5,
                 )
                 study_hours = st.slider(
-                    "Study (hrs/day)",
+                    t["f_study"],
                     min_value=0.0,
                     max_value=10.0,
                     value=3.0,
@@ -980,21 +863,21 @@ with tab6:
 
             with f4:
                 physical_activity = st.slider(
-                    "Physical activity (hrs)",
+                    t["f_activity"],
                     min_value=0.0,
                     max_value=5.0,
                     value=1.5,
                     step=0.1,
                 )
                 sleep_hours = st.slider(
-                    "Sleep (hrs/night)",
+                    t["f_sleep"],
                     min_value=3.0,
                     max_value=10.0,
                     value=6.5,
                     step=0.1,
                 )
                 mental_health = st.slider(
-                    "Mental health (1–10)",
+                    t["f_mental"],
                     min_value=1.0,
                     max_value=10.0,
                     value=6.0,
@@ -1002,7 +885,7 @@ with tab6:
                 )
 
             submitted = st.form_submit_button(
-                "Predict stress level",
+                t["f_submit"],
                 type="primary",
                 icon=":material/psychology:",
             )
@@ -1053,17 +936,17 @@ with tab6:
         st.space("small")
         st.html('<div id="prediction-result-anchor" style="scroll-margin-top: 4.5rem;"></div>')
         with st.container(border=True):
-            st.markdown("#### Prediction result")
+            st.markdown(t["t6_res_title"])
             res_c1, res_c2, res_c3 = st.columns([0.9, 1.4, 1.0], gap="large")
             with res_c1:
                 with st.container(border=True, height="stretch"):
-                    st.caption("Predicted stress level")
+                    st.caption(t["t6_res_label"])
                     st.html(
                         f"<div style='font-size: 2.15rem; font-weight: 700; "
                         f"line-height: 1.15; color: {res_color}; margin: 0.25rem 0;'>"
                         f"{prediction}</div>"
                     )
-                    st.caption(f"Confidence: {top_prob:.1f}%")
+                    st.caption(t["t6_res_conf"].format(prob=top_prob))
             with res_c2:
                 fig, ax = plt.subplots(figsize=(5.0, 2.2))
                 sns.barplot(
@@ -1076,7 +959,7 @@ with tab6:
                     ax=ax,
                 )
                 ax.set_xlim(0, 118)
-                ax.set_xlabel("Probability (%)")
+                ax.set_xlabel(t["t6_prob_xlabel"])
                 ax.set_ylabel("")
                 for i, v in enumerate(prob_df["Probability (%)"]):
                     ax.text(v + 1.8, i, f"{v:.1f}%", va="center", fontsize=9)
@@ -1085,7 +968,10 @@ with tab6:
                 plt.close(fig)
             with res_c3:
                 display_prob = prob_df[["Stress_Level", "Probability (%)"]].rename(
-                    columns={"Stress_Level": "Stress level"}
+                    columns={
+                        "Stress_Level": t["t6_prob_col"],
+                        "Probability (%)": t["t6_prob_xlabel"],
+                    }
                 )
                 st.dataframe(
                     display_prob,
