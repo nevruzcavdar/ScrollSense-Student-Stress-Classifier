@@ -24,6 +24,13 @@ st.set_page_config(
 st.html(
     """
     <style>
+    :root {
+        --st-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", sans-serif;
+        --st-heading-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+    }
+    html, body, .stApp, h1, h2, h3, h4, h5, h6 {
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+    }
     .stMainBlockContainer {
         padding-top: 1.75rem;
     }
