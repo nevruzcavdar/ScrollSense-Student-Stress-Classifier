@@ -73,6 +73,13 @@ st.html(
         background-color: #e2ebe5 !important;
         color: #1b4332 !important;
     }
+    .stTabs [role="tab"]:focus,
+    .stTabs [role="tab"]:focus-visible,
+    .stTabs [role="tab"]:active {
+        outline: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
     .stTabs [role="tab"][aria-selected="true"] {
         background-color: #2d6a4f !important;
         color: #ffffff !important;
@@ -83,6 +90,7 @@ st.html(
     .stTabs [role="tab"][aria-selected="true"] span {
         color: #ffffff !important;
     }
+    .stTabs [role="tablist"] > div,
     .stTabs [data-baseweb="tab-highlight"],
     .stTabs [data-baseweb="tab-border"],
     [data-baseweb="tab-highlight"],
@@ -90,6 +98,7 @@ st.html(
         display: none !important;
         height: 0 !important;
         opacity: 0 !important;
+        background: transparent !important;
     }
     .stTabs [role="tab"]::after,
     .stTabs [role="tab"]::before {
