@@ -963,6 +963,7 @@ with tab6:
             prob_df.loc[prob_df["Stress_Level"] == prediction, "Probability (%)"].iloc[0]
         )
         st.space("small")
+        st.html('<div id="prediction-result-anchor" style="scroll-margin-top: 4.5rem;"></div>')
         with st.container(border=True):
             st.markdown("#### Prediction result")
             res_c1, res_c2, res_c3 = st.columns([0.9, 1.4, 1.0], gap="large")
@@ -1003,3 +1004,16 @@ with tab6:
                     width="stretch",
                     hide_index=True,
                 )
+        st.html(
+            """
+            <script>
+            setTimeout(() => {
+                const el = document.getElementById("prediction-result-anchor");
+                if (el) {
+                    el.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }, 150);
+            </script>
+            """,
+            unsafe_allow_javascript=True,
+        )
