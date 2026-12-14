@@ -917,21 +917,25 @@ with tab6:
         )
         prob_df["Probability (%)"] = (prob_df["Probability"] * 100).round(1)
 
-        with pred_side_col:
-            badge_colors = {
-                "Low": "green",
-                "Medium": "orange",
-                "High": "red",
-                "Very High": "red",
-            }
-            with st.container(border=True):
-                st.markdown("#### Prediction result")
+        badge_colors = {
+            "Low": "green",
+            "Medium": "orange",
+            "High": "red",
+            "Very High": "red",
+        }
+        st.space("small")
+        with st.container(border=True):
+            st.markdown("#### Prediction result")
+            res_c1, res_c2, res_c3 = st.columns([0.9, 1.4, 1.0], gap="large")
+            with res_c1:
+                st.metric("Predicted stress level", prediction, border=True)
                 st.badge(
                     f"Stress level: {prediction}",
                     icon=":material/psychology:",
                     color=badge_colors.get(prediction, "blue"),
                 )
-                fig, ax = plt.subplots(figsize=(4.5, 2.4))
+            with res_c2:
+                fig, ax = plt.subplots(figsize=(5.0, 2.2))
                 sns.barplot(
                     data=prob_df,
                     x="Probability (%)",
@@ -949,8 +953,12 @@ with tab6:
                 plt.tight_layout()
                 st.pyplot(fig)
                 plt.close(fig)
+            with res_c3:
+                display_prob = prob_df[["Stress_Level", "Probability (%)"]].rename(
+                    columns={"Stress_Level": "Stress level"}
+                )
                 st.dataframe(
-                    prob_df[["Stress_Level", "Probability (%)"]],
+                    display_prob,
                     width="stretch",
                     hide_index=True,
                 )
